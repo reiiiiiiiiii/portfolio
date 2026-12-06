@@ -103,7 +103,8 @@ float plate(int i, vec2 frag, float ang, vec2 off, float prog, vec3 pick) {
 
   // Dark ink on light paper is printed heavy. Light ink on dark paper is kept smaller:
   // a dot's area is the light it gives off, and that adds up much faster to the eye.
-  float r = mix(sqrt(amount) * 0.8, pow(amount, 1.1) * 0.68, uDark) * laid;
+  // The first plate (--ink-a, the flat colour) is printed a little heavier than the others.
+  float r = mix(sqrt(amount) * 0.8, pow(amount, 1.1) * 0.68, uDark) * laid * (i == 0 ? 1.15 : 1.0);
   float aa = 1.0 / uCell;
   float dot_ = smoothstep(r + aa, r - aa, length(g - id)) * step(0.001, r);
 

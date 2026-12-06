@@ -1,0 +1,59 @@
+/* ---------- Paper button ----------
+   Stays in the top left corner over everything but the grain. A small borderless disc
+   of bare paper, so it reads over a picture, with its icon printed slightly out of
+   register like the printed words (two of the inks peek out on either side). */
+.paper-button {
+  position: fixed;
+  top: clamp(12px, 1.4vw, 20px);
+  left: clamp(12px, 1.4vw, 20px);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 2.4vw, 38px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--paper);
+  cursor: pointer;
+  transition:
+    color 0.6s,
+    background-color 0.6s,
+    scale 0.2s;
+}
+.paper-button:hover {
+  scale: 1.06;
+}
+.paper-button:focus-visible {
+  outline: 2px solid var(--ink-a);
+  outline-offset: 3px;
+}
+
+.paper-button svg {
+  grid-area: 1 / 1;
+  width: 60%;
+  height: 60%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(1.5px -1px 0 var(--ink-b)) drop-shadow(-1.5px 1px 0 var(--ink-a));
+  transition:
+    opacity 0.3s,
+    rotate 0.5s;
+}
+.paper-button .moon {
+  stroke: none;
+}
+
+/* Light paper shows the moon (go dark); dark paper shows the sun (go light). */
+.paper-button .sun,
+[data-theme='dark'] .paper-button .moon {
+  opacity: 0;
+  rotate: -90deg;
+}
+[data-theme='dark'] .paper-button .sun {
+  opacity: 1;
+  rotate: 0deg;
+}

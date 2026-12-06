@@ -3,7 +3,8 @@ import { usePress } from './press/context';
 import type { Press } from './press/press';
 
 // Light or dark paper. index.html picks one before anything is drawn (the last choice,
-// else the system setting); the button over the orb switches it.
+// else the system setting); the paper button in the corner (components/PaperButton.tsx)
+// and the button over the orb switch it.
 
 const root = document.documentElement;
 const STORE = 'spread-paper';

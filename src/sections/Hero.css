@@ -1,8 +1,9 @@
 /* ---------- Hero ----------
    A big picture that sways gently while its three ink layers wind slowly round
-   it (--twist). Its top is in full view; it runs off the right edge and past the
-   bottom of the first screen. Its window is the full width, so only the page's
-   own edges ever cut it. */
+   it (--twist). It runs off the right edge (and, for the tallest pictures, a little
+   off the top) and past the bottom of the first screen. Its window is the full
+   width, and every picture ends above the window's bottom edge with room to sway,
+   so only the page's own edges ever cut it. */
 .hero {
   position: relative;
   height: 100svh;
@@ -14,9 +15,9 @@
   inset: 0 0 auto;
   height: calc(100% + 22vw);
   aspect-ratio: auto;
-  --zoom: 1.24;
+  --zoom: 1.2;
   --x: 0.8;
-  --y: 0.485;
+  --y: 0.435;
   --turn: -18;
   --sway: 0.8;
   --pivot-y: 0.5;

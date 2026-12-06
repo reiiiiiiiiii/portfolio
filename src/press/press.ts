@@ -29,6 +29,8 @@
 //              for pale things like clear glass
 //   --art-shade  per picture: colour for shadows that are plain grey (0 = as drawn,
 //              1 = full), in hues that roll across the picture like a pearl's
+//   --art-sweep  per picture: how much of the one-hue gradient it gets (1 = all of
+//              HUE_SWEEP, 0 = none, for a picture meant to stay its own colour)
 //   --sway     degrees it swings back and forth when idle
 //   --pivot-x --pivot-y   the point of the picture it swings around, 0..1
 //   --twist    degrees each ink plate is wound around the picture's middle when idle,
@@ -54,10 +56,10 @@ type Pair = [number, number];
 type Rgb = [number, number, number];
 
 const ANGLES = [15, 75, 0].map((d) => (d * Math.PI) / 180);
-const REST: Pair[] = [[0, 0], [1.5, -1], [-1, 1.5]]; // px, always there: nothing printed is perfect
+const REST: Pair[] = [[-4, 1.5], [5, -3], [-2, 5]]; // px, always there: the plates sit visibly apart
 const FAR: Pair[] = [[-26, 10], [30, -18], [-14, -30]]; // px, where a plate starts before it lands
-const HOVER: Pair[] = [[-5, 2], [6, -4], [-2, -6]]; // px, extra spread under the mouse
-const DRIFT = 1.3; // px
+const HOVER: Pair[] = [[-7, 3], [8, -5], [-3, -8]]; // px, extra spread under the mouse
+const DRIFT = 2.4; // px
 const IDLE = 1.4;
 const GROW = 0.012; // ±1.2% of the picture's size, around its pivot
 const HUE_SWEEP = 70; // degrees
@@ -86,6 +88,7 @@ interface Placement {
   twist: number;
   ink: number;
   shade: number;
+  sweep: number;
   cell: number;
 }
 
@@ -130,7 +133,6 @@ class PictureWindow {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.uniform1f(this.u.uSweep, rad(HUE_SWEEP) * pic.oneHue);
         }
         this.resize();
       })
@@ -218,6 +220,7 @@ class PictureWindow {
       twist: num('--twist', 0),
       ink: num('--art-ink', 1),
       shade: num('--art-shade', 0),
+      sweep: num('--art-sweep', 1),
       cell: num('--cell', 5.5),
     };
 
@@ -337,6 +340,7 @@ class PictureWindow {
     gl.uniform1f(u.uAspect, pic.w / pic.h);
     gl.uniform1f(u.uGain, place.ink);
     gl.uniform1f(u.uShade, place.shade);
+    gl.uniform1f(u.uSweep, rad(HUE_SWEEP) * pic.oneHue * place.sweep);
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(u.uCell, place.cell * k);
     gl.uniform3fv(u.uProg, prog);

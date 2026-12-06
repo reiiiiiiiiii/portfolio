@@ -26,6 +26,22 @@
   --art-shade: 1;
 }
 
+/* The cube frames fill their square edge to edge; drawn a little smaller, they
+   take up as much of a spot as the other pictures do. */
+[data-art='cubes'] {
+  --art-zoom: 0.88;
+}
+
+/* The planet: its ring runs the full width of its square, so it is drawn a little
+   smaller too. It is meant to stay blue, so it only gets a little of the one-hue
+   gradient (blue to periwinkle and aqua, not round to pink). The ring is pale glass,
+   so it takes more ink, or it all but vanishes on dark paper. */
+[data-art='planet'] {
+  --art-zoom: 0.86;
+  --art-sweep: 0.3;
+  --art-ink: 1.4;
+}
+
 .print canvas {
   position: absolute;
   inset: 0;
