@@ -1,23 +1,29 @@
 /* ---------- Organizations ----------
-   A picture hangs off the right edge and prints over the end of the word, which
-   sits in the middle of the sheet; the two roles stand one under the other on the
-   left, clear of the picture. */
+   A small picture comes in off one edge, under that end of the word, which sits
+   in the middle of the sheet. The two roles stand one under the other in the
+   column on the other side. */
 .exp {
   position: relative;
   margin-top: -14vw;
-  padding: 0 var(--pad) 13vw; /* the swirl ends before the shell below starts */
+  padding: 0 var(--pad) 13vw; /* the picture ends before the one below starts */
 }
 
 /* It barely sways; the plates wind round it instead. */
 .exp-art {
   position: absolute;
-  top: -5vw;
-  right: -22vw;
-  width: 60vw;
+  top: 19vw;
+  width: 51vw;
+  --off: -18vw; /* how far it hangs off its edge */
   --turn: -10;
   --sway: 1.2;
   --twist: 1.2;
   --pivot-y: 0.5;
+}
+.exp[data-side='left'] .exp-art {
+  left: var(--off);
+}
+.exp[data-side='right'] .exp-art {
+  right: var(--off);
 }
 
 .exp .wide {
@@ -29,7 +35,12 @@
   display: grid;
   row-gap: 3.6vw;
   width: max-content;
-  margin: 3vw 0 0 8vw;
+  margin: 3vw 0 0 var(--col);
+}
+/* Narrower than the column, so with the picture on the right they are set from the
+   right: as far from that picture as they are from one on the left. */
+.exp[data-side='right'] .roles {
+  margin-inline: auto 51vw;
 }
 
 /* Narrow screens (see the end of styles/type.css). */
@@ -38,13 +49,13 @@
     margin-top: 6vw;
   }
   .exp-art {
-    top: -9vw;
-    right: -43vw;
-    width: 106vw;
+    top: 14vw;
+    width: 90vw;
+    --off: -36vw;
   }
-  .roles {
+  .exp[data-side] .roles {
     grid-template-columns: 1fr;
     row-gap: 8vw;
-    margin: 58vw 0 0;
+    margin: 92vw 0 0;
   }
 }

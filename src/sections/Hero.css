@@ -1,6 +1,6 @@
 /* ---------- Hero ----------
    A big picture that sways gently while its three ink layers wind slowly round
-   it (--twist). It runs off the right edge (and, for the tallest pictures, a little
+   it (--twist). It runs off one side edge (and, for the tallest pictures, a little
    off the top) and past the bottom of the first screen. Its window is the full
    width, and every picture ends above the window's bottom edge with room to sway,
    so only the page's own edges ever cut it. */
@@ -46,6 +46,22 @@
   gap: 0.9em;
   font-size: clamp(1.5rem, 2.6vw, 2.8rem);
   line-height: 1;
+}
+
+/* Dealt the left side (press/context.ts), the same screen the other way round: the
+   picture runs off the left edge and the name stands in the bottom right corner. */
+.hero[data-side='left'] .hero-art {
+  --x: 0.2;
+}
+.hero[data-side='left'] .sign {
+  left: auto;
+  right: var(--pad);
+}
+.hero[data-side='left'] .name {
+  margin-left: 0;
+}
+.hero[data-side='left'] .hero-links {
+  justify-content: flex-end;
 }
 
 /* Narrow screens (see the end of styles/type.css). */

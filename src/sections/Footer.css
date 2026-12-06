@@ -1,7 +1,7 @@
 /* ---------- Links ----------
-   Three words in a row across the sheet. A huge picture comes up from the bottom
-   left corner behind them and runs off the page. The only picture that lies under
-   the type: the words print over it. */
+   Three words in a row across the sheet. A huge picture comes up from a bottom
+   corner behind them (left or right, dealt every visit) and runs off the page. The
+   only picture that lies under the type: the words print over it. */
 .links {
   position: relative;
   display: flex;
@@ -23,6 +23,9 @@
   --turn: 20;
   --sway: 1;
   --pivot-y: 0.5;
+}
+.links[data-side='right'] .links-art {
+  --x: 0.79;
 }
 
 .links a {
@@ -55,5 +58,8 @@
     --zoom: 1.2;
     --x: 0.27;
     --y: 0.74;
+  }
+  .links[data-side='right'] .links-art {
+    --x: 0.73;
   }
 }

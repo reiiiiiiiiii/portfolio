@@ -1,9 +1,9 @@
 /* ---------- Skills ----------
-   A picture hangs off the right of the sheet. The four
-   rows sit to its left; every skill is printed in plates like a heading. */
+   A picture hangs off one side of the sheet. The four rows sit on the other side,
+   under the word; every skill is printed in plates like a heading. */
 .skills {
   position: relative;
-  margin-top: -8vw; /* -2vw, less the second picture's extra 6vw */
+  margin-top: 1vw;
   padding: 0 var(--pad);
 }
 
@@ -15,17 +15,63 @@
 .skills-art {
   position: absolute;
   top: -7vw;
-  right: -23vw;
   width: 72vw;
+  --off: -23vw; /* how far it hangs off its edge */
   --turn: -4;
   --sway: 1.4;
   --pivot-y: 0.5;
+}
+.skills[data-side='left'] .skills-art {
+  left: var(--off);
+}
+.skills[data-side='right'] .skills-art {
+  right: var(--off);
+}
+/* Dealt the same edge as the second project above: the two pictures stack down
+   that edge, so this one hangs lower to keep clear of it, while the words move up
+   into the room beside the project. The section grows by as much underneath, so
+   the links keep their distance from the picture. */
+@media (min-width: 761px) {
+  .skills[data-stacked] {
+    margin-top: -5vw;
+    padding-bottom: 16vw;
+  }
+  .skills[data-stacked] .skills-art {
+    top: 9vw;
+  }
 }
 
 .rows {
   position: relative;
   width: 50vw;
   margin: 3vw 0 0 8vw;
+}
+
+/* Picture on the left: the word keeps to the right, and so do the rows, set the
+   other way round (labels on the right, skills running in from the right), so it
+   is still the loose ends of the rows the picture prints over, not the labels. */
+.skills[data-side='left'] .head {
+  margin-left: auto;
+}
+.skills[data-side='left'] .row dt {
+  text-align: right;
+}
+.skills[data-side='left'] .row dd {
+  justify-content: flex-end;
+}
+@media (min-width: 761px) {
+  .skills[data-side='left'] .rows {
+    margin-inline: auto 8vw;
+  }
+  .skills[data-side='left'] .row {
+    grid-template-columns: 1fr 10vw;
+  }
+  .skills[data-side='left'] .row dt {
+    grid-area: 1 / 2;
+  }
+  .skills[data-side='left'] .row dd {
+    grid-area: 1 / 1;
+  }
 }
 
 .row {
@@ -56,10 +102,13 @@
   .skills {
     margin-top: 24vw;
   }
+  .skills[data-stacked] {
+    margin-top: 30vw; /* here the whole section starts lower instead */
+  }
   .skills-art {
     top: -19vw;
-    right: -39vw;
     width: 102vw;
+    --off: -39vw;
   }
   .rows {
     width: auto;

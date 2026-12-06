@@ -55,6 +55,15 @@
   margin-bottom: 1.4vw;
 }
 
+/* The column a role stands in: on the far side of the sheet from its section's
+   picture, whichever side that was dealt this visit ([data-side], press/context.ts). */
+[data-side='left'] {
+  --col: 51vw;
+}
+[data-side='right'] {
+  --col: 8vw;
+}
+
 /* ---------- Narrow screens ----------
    Same sheet, re-cut for a tall page: everything is bigger against the width and
    the pictures hang further off the edges. Every stylesheet ends with its own part

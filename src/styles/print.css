@@ -16,6 +16,20 @@
 [data-theme='dark'] .print.flat canvas {
   filter: invert(1) hue-rotate(180deg);
 }
+/* Which side of the sheet each spot hangs off is dealt every visit (dealSides in
+   src/press/context.ts) and reaches the stylesheets as [data-side='left' | 'right']
+   on the element that lays the spot out; each section's stylesheet sets both ways
+   round. Spots that reach up beside the one before always take the other edge;
+   the rest may share an edge with their neighbour, but never three in a row.
+   A section also knows the side of the picture above it ([data-after], and
+   [data-stacked] when the two share an edge) and sets its words against that, so
+   no deal leaves one side of the sheet bare. One picture per section, plus a
+   single small extra (.aside, sections/Projects.css) where a bare patch is left
+   whatever the deal.
+   Sizes vary a little, within 85-115% of where they started: Organizations,
+   Education and the second project are small (85%), the first project big (115%),
+   the orb and Skills as they were. Keep that when moving a spot. */
+
 /* Pictures are dealt to the spots at random (src/press/context.ts), so a spot's
    placement must suit any of them. A picture that needs its own correction wherever
    it lands gets it here with [data-art=...] (--art-zoom, --art-turn, --art-ink,

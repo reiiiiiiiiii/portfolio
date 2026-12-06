@@ -1,8 +1,33 @@
 /* ---------- Projects ----------
    The word keeps running across the sheet. Under it the two projects interlock: one
-   shape off the right edge, one off the left. Each title touches its picture. */
+   shape off one edge, the next off the other (which is which is dealt every visit).
+   The first is drawn bigger and the second smaller, so the two read as a pair, not
+   as more of the same. Each title touches its picture.
+   Per project: --w the picture's width, --off how far it hangs off its edge,
+   --touch how far the words reach in under it. */
 .projects {
+  position: relative;
   margin-top: 7vw;
+}
+
+/* The one extra picture on the sheet: a small one beside the first project, on the
+   edge its picture leaves free, where the paper would otherwise be bare from the
+   running word down to the second project. It is not dealt a side: it follows the
+   first project's. Left out on narrow screens, where nothing stands beside anything. */
+.aside {
+  position: absolute;
+  top: 18vw;
+  width: 28vw;
+  --off: -10vw; /* how far it hangs off its edge */
+  --turn: 14;
+  --sway: 2;
+  --pivot-y: 0.5;
+}
+.projects:has(.p-first[data-side='right']) .aside {
+  left: var(--off);
+}
+.projects:has(.p-first[data-side='left']) .aside {
+  right: var(--off);
 }
 
 .marquee {
@@ -55,34 +80,53 @@
   max-width: none;
 }
 
+.project .print {
+  width: var(--w);
+}
+.project[data-side='left'] .print {
+  margin-left: var(--off);
+}
+.project[data-side='left'] .copy {
+  left: calc(var(--off) + var(--w) - var(--touch));
+}
+.project[data-side='right'] .print {
+  margin-left: calc(100vw - var(--w) - var(--off));
+}
+.project[data-side='right'] .copy {
+  left: calc(100vw - var(--w) - var(--off) + var(--touch) - 34vw);
+  align-items: flex-end; /* up against the picture */
+  text-align: right;
+}
+
+.p-first {
+  --w: 71vw;
+  --off: -26vw;
+  --touch: 4vw;
+}
 .p-first .print {
-  width: 62vw;
-  margin: -10vw 0 0 60vw;
+  margin-top: -3vw;
   top: -3vw;
   --turn: -6;
   --sway: 2.4;
   --pivot-y: 0.5;
 }
 .p-first .copy {
-  left: 32vw;
-  top: 17vw; /* under the running word */
-  align-items: flex-end; /* up against the shell */
-  text-align: right;
+  top: 19vw; /* under the running word */
 }
 
 .p-second {
-  margin-top: -22vw; /* -16vw, less the first picture's extra 6vw */
+  margin-top: -26vw; /* starts beside the lower end of the first picture */
+  --w: 51vw;
+  --off: -16vw;
+  --touch: 7vw;
 }
 .p-second .print {
-  width: 60vw;
-  margin-left: -19vw;
-  top: -3vw;
+  top: 1vw;
   --turn: 8;
   --sway: 2;
   --pivot-y: 0.5;
 }
 .p-second .copy {
-  left: 33vw;
   top: 14vw;
 }
 
@@ -91,38 +135,50 @@
   .projects {
     margin-top: 14vw;
   }
+  .aside {
+    display: none;
+  }
   .marquee,
   .project h3 {
     font-size: 16vw;
   }
-  .project .copy {
+  /* The words go under the picture, on the side it leaves free. */
+  .project[data-side] .copy {
     position: relative;
     left: auto;
     top: auto;
     width: auto;
-    margin: -28vw var(--pad) 0; /* -18vw, less the picture's extra 10vw */
+    margin: -28vw var(--pad) 0; /* up under the picture */
   }
-
-  .p-first .print {
-    width: 114vw;
-    margin: -8vw 0 0 25vw;
-    top: -5vw;
+  .project[data-side='left'] .copy {
+    align-items: flex-end;
+    text-align: right;
   }
-  .p-first .copy {
+  .project[data-side='right'] .copy {
     align-items: flex-start;
     text-align: left;
   }
 
-  .p-second {
-    margin-top: 16vw;
+  .p-first {
+    --w: 131vw;
+    --off: -51vw;
   }
-  .p-second .print {
-    width: 110vw;
-    margin-left: -39vw;
+  .p-first .print {
+    margin-top: -8vw;
     top: -5vw;
   }
-  .p-second h3 {
-    align-self: flex-end;
+  /* The pictures are not mirrored, and from the left some reach lower on this side. */
+  .p-first[data-side='left'] .copy {
+    margin-top: -16vw;
+  }
+
+  .p-second {
+    margin-top: 16vw;
+    --w: 94vw;
+    --off: -33vw;
+  }
+  .p-second .print {
+    top: -5vw;
   }
 }
 

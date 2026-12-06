@@ -1,24 +1,38 @@
 /* ---------- Experience (the internship) ----------
-   A picture comes in from the left edge, under the word. Clicking it changes the
-   paper. The internship sits to its right, set like a role under Organizations
+   A picture comes in from one edge, under the word. Clicking it changes the
+   paper. The internship sits on the other side, set like a role under Organizations
    (.role: logo, title, date). */
 .intern {
   padding-top: 20vw; /* clear room under the name before the next section */
   padding-left: var(--pad);
 }
 
-/* The middle pictures (here, Organizations, the projects, Skills) are drawn a bit
-   bigger than their place in the flow: in-flow ones are pulled back up and left by
-   half the extra (top / left), and whatever follows them takes the extra back in its
+/* An in-flow picture that is resized keeps its middle: pull it up and sideways by
+   half the change (top / --off) and let whatever follows take the rest back in its
    own top margin (not the picture's margin-bottom: two negative margins collapse
-   into the larger one), so the picture grows round its middle and nothing after it
-   moves. */
+   into the larger one). */
 .orb {
   width: 68vw;
-  margin: -2vw 0 0 -28vw;
+  margin-top: -2vw;
   top: -3vw;
+  --off: -28vw; /* how far it hangs off its edge */
   --sway: 3;
   --pivot-y: 0.5;
+}
+.intern[data-side='left'] .orb {
+  margin-left: var(--off);
+}
+/* The section is only padded on the left, so the right edge takes the padding off. */
+.intern[data-side='right'] .orb {
+  margin-left: auto;
+  margin-right: calc(var(--off) + var(--pad));
+}
+
+/* The word stands under the name, on the side the first picture leaves free, so
+   neither edge is left bare between the first screen and the internship. */
+.intern[data-after='left'] .wide {
+  margin-left: auto;
+  margin-right: var(--pad);
 }
 
 .switch {
@@ -37,7 +51,7 @@
 .intern .copy {
   width: 34vw;
   min-height: 46vw;
-  margin: -52vw 0 0 51vw; /* -46vw, less the orb's extra 6vw */
+  margin: -52vw 0 0 var(--col); /* back up beside the orb */
 }
 
 /* Narrow screens (see the end of styles/type.css). */
@@ -45,15 +59,22 @@
   .intern {
     padding-top: 26vw;
   }
+  .intern[data-side='left'] {
+    --col: 50vw;
+  }
+  .intern[data-side='right'] {
+    --col: 0vw;
+  }
   .orb {
     width: 110vw;
-    margin: -4vw 0 0 -51vw;
+    margin-top: -4vw;
     top: -5vw;
+    --off: -51vw;
   }
   .intern .copy {
     width: 42vw;
     min-height: 74vw;
-    margin: -84vw 0 0 50vw;
+    margin-top: -84vw;
   }
   .intern h3 {
     white-space: normal; /* the title is set like a role's but the column is narrow */

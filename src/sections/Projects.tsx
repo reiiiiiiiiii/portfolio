@@ -1,15 +1,16 @@
 import { Fade, Ink } from '../components/Ink';
 import { Print } from '../components/Print';
 import { projects, type ProjectItem } from '../content';
-import type { Spot } from '../press/context';
+import { usePlace } from '../press/context';
 import './Projects.css';
 
 // Placement for each project, in order (Projects.css): a third project needs a spot
 // here, in press/context.ts and in the stylesheet.
-const PLACES: readonly { className: string; spot: Spot }[] = [
+const PLACES = [
   { className: 'p-first', spot: 'project-1' },
   { className: 'p-second', spot: 'project-2' },
-];
+] as const;
+type Place = (typeof PLACES)[number];
 
 // The word runs across the sheet without stopping; the copies are for looks only.
 const RUN = 8;
@@ -24,6 +25,8 @@ export function Projects() {
           ))}
         </span>
       </h2>
+      {/* A small extra picture on the edge the first project leaves bare (Projects.css). */}
+      <Print spot="aside" className="aside" />
       {projects.map((project, i) => (
         <Project key={project.name} {...project} {...PLACES[i]} />
       ))}
@@ -31,9 +34,10 @@ export function Projects() {
   );
 }
 
-// A picture and, touching it, the name and what it is built with. A project with a
-// link is the link.
-function Project({ name, stack, href, className, spot }: ProjectItem & { className: string; spot: Spot }) {
+// A picture off one edge and, touching it, the name and what it is built with. A
+// project with a link is the link.
+function Project({ name, stack, href, className, spot }: ProjectItem & Place) {
+  const place = usePlace(spot);
   const body = (
     <>
       <Print spot={spot} />
@@ -44,10 +48,12 @@ function Project({ name, stack, href, className, spot }: ProjectItem & { classNa
     </>
   );
   return href ? (
-    <a className={`project ${className}`} href={href}>
+    <a className={`project ${className}`} href={href} {...place}>
       {body}
     </a>
   ) : (
-    <article className={`project ${className}`}>{body}</article>
+    <article className={`project ${className}`} {...place}>
+      {body}
+    </article>
   );
 }

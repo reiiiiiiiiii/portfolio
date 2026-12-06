@@ -3,6 +3,7 @@ import { Print } from '../components/Print';
 import { Role } from '../components/Role';
 import { experience } from '../content';
 import { usePaperSwitch } from '../paper';
+import { usePlace } from '../press/context';
 import './Experience.css';
 
 // The internship, set like a role under Organizations. The picture here is the light
@@ -10,7 +11,7 @@ import './Experience.css';
 export function Experience() {
   const switchPaper = usePaperSwitch();
   return (
-    <section className="intern" id="experience">
+    <section className="intern" id="experience" {...usePlace('orb')}>
       <Ink as="h2" className="wide" text="Experience" />
       <Print spot="orb" className="orb">
         <button

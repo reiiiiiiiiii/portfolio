@@ -1,8 +1,9 @@
 /* ---------- Education ----------
-   A picture comes in from the left edge, starting up beside the end of the roles
-   above. The word is centred and lifted clear above the degree, which stands to
-   the picture's right, set like a role. The logo is one long line, so it is sized by
-   its width. The title is two printed lines. */
+   A small picture comes in from one edge, starting up beside the end of the roles
+   above (so it always takes the other edge from theirs). The word is centred and
+   lifted clear above the degree, which stands in the column on the other side, set
+   like a role. The logo is one long line, so it is sized by its width. The title is
+   two printed lines. */
 .school {
   position: relative;
   margin-top: 6vw;
@@ -11,12 +12,18 @@
 
 .school-art {
   position: absolute;
-  top: -12vw;
-  left: -22vw;
-  width: 60vw;
+  top: -15vw;
+  width: 51vw;
+  --off: -18vw; /* how far it hangs off its edge */
   --turn: 6;
   --sway: 1.8;
   --pivot-y: 0.5;
+}
+.school[data-side='left'] .school-art {
+  left: var(--off);
+}
+.school[data-side='right'] .school-art {
+  right: var(--off);
 }
 
 .school .head {
@@ -27,7 +34,7 @@
 .degree {
   position: relative;
   width: max-content;
-  margin: 3vw 0 0 44vw;
+  margin: 3vw 0 0 var(--col);
 }
 .role .logo.utd {
   height: auto;
@@ -46,12 +53,12 @@
     margin-top: 10vw;
   }
   .school-art {
-    top: 8vw;
-    left: -45vw;
-    width: 106vw;
+    top: 14vw;
+    width: 90vw;
+    --off: -36vw;
   }
   .degree {
-    margin: 98vw 0 0; /* clear of the lowest dots of any picture dealt here */
+    margin: 96vw 0 0; /* clear of the lowest dots of any picture dealt here */
   }
   .role .logo.utd {
     width: 72vw;
