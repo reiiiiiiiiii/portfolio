@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Rei" />
+    <meta name="theme-color" content="#f3f0e7" />
+    <title>Rei</title>
+    <script>
+      // Choose the paper before anything is drawn: the last choice, else the system setting.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('spread-paper');
+        } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- One printed sheet. Pictures bleed off the edges and overprint the type.
+         .ink   = text printed as overlapping colour plates (style.css)
+         .print = a window onto a picture from art/, halftoned and printed plate by
+                  plate (press.js); where the picture sits in it is set in style.css
+         Organizations, Education, Projects, Skills and the links are from the resume.
+         Which picture goes in which .print is dealt at random on every visit (main.js);
+         the data-art values below are only the order before the deal. -->
+
+    <header class="hero" id="top">
+      <div class="print hero-art" data-art="coil"></div>
+      <!-- The name, and under it the same three links as the foot of the page. Each
+           link has its mark (art/logos), printed in plates like the words. -->
+      <div class="sign">
+        <h1 class="name ink" data-text="Rei">Rei</h1>
+        <nav class="hero-links" aria-label="Links">
+          <a class="link" href="mailto:shibatani.rei@gmail.com"><span class="ink logo mail" aria-hidden="true"><i></i></span><span class="ink" data-text="Email">Email</span></a>
+          <a class="link" href="https://github.com/reiiiiiiiiii"><span class="ink logo github" aria-hidden="true"><i></i></span><span class="ink" data-text="GitHub">GitHub</span></a>
+          <a class="link" href="https://www.linkedin.com/in/rei-shibatani-321017335/"><span class="ink logo linkedin" aria-hidden="true"><i></i></span><span class="ink" data-text="LinkedIn">LinkedIn</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="intern" id="experience">
+        <h2 class="ink wide" data-text="Experience">Experience</h2>
+        <div class="print orb" data-art="sphere">
+          <!-- The picture here is a light switch too. data-spot pins the button to its middle. -->
+          <button class="switch" type="button" data-spot="0.5 0.5" aria-label="Switch between light and dark paper"></button>
+        </div>
+        <!-- Set like a role under Organizations: logo, printed title, date. The AWS
+             logo is in its own colours (art/aws-word.svg + aws-smile.svg, style.css). -->
+        <article class="copy role">
+          <span class="ink logo brand aws" aria-hidden="true"><i></i></span>
+          <h3 class="ink" data-text="Incoming SDE Intern">Incoming SDE Intern</h3>
+          <p class="when fade">Summer&nbsp;2027&nbsp;· Seattle,&nbsp;WA</p>
+        </article>
+      </section>
+
+      <!-- Organizations: a picture hangs off the right edge; the two roles sit to its
+           left, each under its club's logo (art/logos). -->
+      <section class="exp" id="organizations">
+        <div class="print exp-art" data-art="bubble"></div>
+        <h2 class="ink wide" data-text="Organizations">Organizations</h2>
+        <div class="roles">
+          <article class="role">
+            <span class="ink logo brand dfr" aria-hidden="true"><i></i></span>
+            <h3 class="ink" data-text="Software Engineer">Software Engineer</h3>
+            <p class="when fade">Sept. 2025 – Present</p>
+          </article>
+          <article class="role">
+            <span class="ink logo brand acm" aria-hidden="true"><i></i></span>
+            <h3 class="ink" data-text="Development Officer">Development Officer</h3>
+            <p class="when fade">Jan. 2026 – Present</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Education: a picture comes in from the left edge; the degree sits to its
+           right, set like a role (logo, title, date). The UTD logo says the school,
+           printed in UT Dallas orange (art/logos/utd.svg). -->
+      <section class="school" id="education">
+        <div class="print school-art" data-art="star"></div>
+        <h2 class="ink head" data-text="Education">Education</h2>
+        <article class="role degree">
+          <span class="ink logo brand utd" aria-hidden="true"><i></i></span>
+          <h3 aria-label="Bachelor of Science in Computer Science">
+            <span class="ink" data-text="Bachelor of Science" aria-hidden="true">Bachelor of Science</span>
+            <span class="ink" data-text="in Computer Science" aria-hidden="true">in Computer Science</span>
+          </h3>
+          <p class="when fade">May&nbsp;2028&nbsp;· Richardson,&nbsp;TX</p>
+          <p class="when fade">GPA&nbsp;3.92&nbsp;/&nbsp;4.00</p>
+        </article>
+      </section>
+
+      <section class="projects" id="projects">
+        <!-- The word runs across the sheet without stopping. The copies are for looks only. -->
+        <h2 class="marquee" aria-label="Projects">
+          <span class="track" aria-hidden="true">
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+            <span class="ink" data-text="Projects">Projects</span>
+          </span>
+        </h2>
+
+        <article class="project p-first">
+          <div class="print" data-art="shell"></div>
+          <div class="copy">
+            <h3 class="ink" data-text="Dezine">Dezine</h3>
+            <p class="stack fade">Python, Rust</p>
+          </div>
+        </article>
+
+        <a class="project p-second" href="https://costudy.online">
+          <div class="print" data-art="gyroid"></div>
+          <div class="copy">
+            <h3 class="ink" data-text="CoStudy">CoStudy</h3>
+            <p class="stack fade">SpringBoot, Next.js, Spring Security, OAuth2, AWS</p>
+          </div>
+        </a>
+      </section>
+
+      <!-- Skills: a picture hangs off the right of the sheet; the four
+           rows of skills print to its left, each word in plates like the headings. -->
+      <section class="skills" id="skills">
+        <div class="print skills-art" data-art="burst"></div>
+        <h2 class="ink head" data-text="Skills">Skills</h2>
+        <dl class="rows">
+          <div class="row">
+            <dt class="fade">Languages</dt>
+            <dd>
+              <span class="ink" data-text="Python">Python</span>
+              <span class="ink" data-text="Golang">Golang</span>
+              <span class="ink" data-text="Java">Java</span>
+              <span class="ink" data-text="TypeScript">TypeScript</span>
+              <span class="ink" data-text="C/C++">C/C++</span>
+              <span class="ink" data-text="SQL">SQL</span>
+              <span class="ink" data-text="HTML/CSS">HTML/CSS</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt class="fade">Frameworks</dt>
+            <dd>
+              <span class="ink" data-text="SpringBoot">SpringBoot</span>
+              <span class="ink" data-text="FastAPI">FastAPI</span>
+              <span class="ink" data-text="Gin">Gin</span>
+              <span class="ink" data-text="NodeJS">NodeJS</span>
+              <span class="ink" data-text="JUnit">JUnit</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt class="fade">Tools</dt>
+            <dd>
+              <span class="ink" data-text="Git">Git</span>
+              <span class="ink" data-text="Docker">Docker</span>
+              <span class="ink" data-text="Linux">Linux</span>
+              <span class="ink" data-text="npm">npm</span>
+              <span class="ink" data-text="Kubernetes">Kubernetes</span>
+              <span class="ink" data-text="Terraform">Terraform</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt class="fade">Cloud</dt>
+            <dd>
+              <span class="ink" data-text="AWS">AWS</span>
+              <span class="ink" data-text="Firebase">Firebase</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="links" id="links">
+      <div class="print links-art" data-art="loop"></div>
+      <a class="link" href="mailto:shibatani.rei@gmail.com"><span class="ink logo mail" aria-hidden="true"><i></i></span><span class="ink" data-text="Email">Email</span></a>
+      <a class="link" href="https://github.com/reiiiiiiiiii"><span class="ink logo github" aria-hidden="true"><i></i></span><span class="ink" data-text="GitHub">GitHub</span></a>
+      <a class="link" href="https://www.linkedin.com/in/rei-shibatani-321017335/"><span class="ink logo linkedin" aria-hidden="true"><i></i></span><span class="ink" data-text="LinkedIn">LinkedIn</span></a>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

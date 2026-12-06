@@ -1,0 +1,15 @@
+# dependencies / build
+node_modules
+dist
+.vite
+
+# env / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
