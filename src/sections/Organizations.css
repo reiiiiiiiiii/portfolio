@@ -1,0 +1,50 @@
+/* ---------- Organizations ----------
+   A picture hangs off the right edge and prints over the end of the word, which
+   sits in the middle of the sheet; the two roles stand one under the other on the
+   left, clear of the picture. */
+.exp {
+  position: relative;
+  margin-top: -14vw;
+  padding: 0 var(--pad) 13vw; /* the swirl ends before the shell below starts */
+}
+
+/* It barely sways; the plates wind round it instead. */
+.exp-art {
+  position: absolute;
+  top: -5vw;
+  right: -22vw;
+  width: 60vw;
+  --turn: -10;
+  --sway: 1.2;
+  --twist: 1.2;
+  --pivot-y: 0.5;
+}
+
+.exp .wide {
+  margin-inline: auto;
+}
+
+.roles {
+  position: relative;
+  display: grid;
+  row-gap: 3.6vw;
+  width: max-content;
+  margin: 3vw 0 0 8vw;
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .exp {
+    margin-top: 6vw;
+  }
+  .exp-art {
+    top: -9vw;
+    right: -43vw;
+    width: 106vw;
+  }
+  .roles {
+    grid-template-columns: 1fr;
+    row-gap: 8vw;
+    margin: 58vw 0 0;
+  }
+}

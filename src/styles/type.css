@@ -1,0 +1,76 @@
+/* Sizes and positions here and in the sections (src/sections/*.css) are in vw, so the
+   whole sheet scales with the window like a poster. Negative margins make the pieces
+   overlap.
+
+   Type sizes, biggest first: .name, .wide, .marquee, .links a, .project h3, .head,
+   .role h3, .row dd. */
+
+/* Section words as loud as Experience / Organizations. */
+.wide {
+  display: block;
+  width: max-content;
+  font-size: 12vw;
+  line-height: 0.9;
+  margin-left: -0.03em;
+}
+
+.copy p {
+  max-width: 24em;
+}
+
+/* ---------- Small type shared by the resume sections ----------
+   .when   dates and places, small capitals, under the title
+   .stack  what it is built with */
+.when {
+  font-size: 0.7em;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-top: 0.7em;
+}
+
+.stack {
+  font-size: 0.9em;
+  margin-top: 0.5em;
+}
+
+/* Section words that are not as loud as Experience / Organizations. */
+.head {
+  display: block;
+  width: max-content;
+  font-size: 9vw;
+  line-height: 0.9;
+  margin-left: -0.03em;
+}
+
+/* ---------- Roles ----------
+   Experience, Organizations and Education set each role the same way
+   (components/Role.tsx): logo, printed title, then dates. */
+.role h3 {
+  font-size: 4vw;
+  line-height: 1;
+}
+
+.role .logo {
+  height: 5.6vw;
+  margin-bottom: 1.4vw;
+}
+
+/* ---------- Narrow screens ----------
+   Same sheet, re-cut for a tall page: everything is bigger against the width and
+   the pictures hang further off the edges. Every stylesheet ends with its own part
+   of this, at the same width. */
+@media (max-width: 760px) {
+  .wide {
+    font-size: 19vw;
+  }
+  .head {
+    font-size: 16vw;
+  }
+  .role h3 {
+    font-size: 8vw;
+  }
+  .role .logo {
+    height: 9vw;
+    margin-bottom: 3vw;
+  }
+}

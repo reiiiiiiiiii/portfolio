@@ -1,0 +1,35 @@
+/* ---------- Printed pictures ----------
+   The element is a window; the numbers say where the picture sits in it (see the
+   top of src/press/press.ts). Pictures lie on top of the type: each dot covers the words
+   under it, the gaps between dots let them through, bare canvas is see-through.
+   The one exception is the picture behind the links at the foot (.links-art). */
+.print {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* No WebGL: the plain picture blended into the paper, as a negative on dark paper. */
+.print.flat {
+  mix-blend-mode: var(--blend);
+}
+[data-theme='dark'] .print.flat canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Pictures are dealt to the spots at random (src/press/context.ts), so a spot's
+   placement must suit any of them. A picture that needs its own correction wherever
+   it lands gets it here with [data-art=...] (--art-zoom, --art-turn, --art-ink,
+   --art-shade; src/press/press.ts). */
+
+/* The pearl cube: plain grey inside its holes, so its shadows are given colour. */
+[data-art='shell'] {
+  --art-shade: 1;
+}
+
+.print canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

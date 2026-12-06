@@ -1,0 +1,59 @@
+/* ---------- Education ----------
+   A picture comes in from the left edge, starting up beside the end of the roles
+   above. The word is centred and lifted clear above the degree, which stands to
+   the picture's right, set like a role. The logo is one long line, so it is sized by
+   its width. The title is two printed lines. */
+.school {
+  position: relative;
+  margin-top: 6vw;
+  padding: 0 var(--pad);
+}
+
+.school-art {
+  position: absolute;
+  top: -12vw;
+  left: -22vw;
+  width: 60vw;
+  --turn: 6;
+  --sway: 1.8;
+  --pivot-y: 0.5;
+}
+
+.school .head {
+  margin-inline: auto;
+  top: -6vw; /* only the word moves up: the degree keeps its place */
+}
+
+.degree {
+  position: relative;
+  width: max-content;
+  margin: 3vw 0 0 44vw;
+}
+.role .logo.utd {
+  height: auto;
+  width: 34vw;
+}
+.degree h3 .ink {
+  display: block;
+}
+.degree .when + .when {
+  margin-top: 0.4em;
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .school {
+    margin-top: 10vw;
+  }
+  .school-art {
+    top: 8vw;
+    left: -45vw;
+    width: 106vw;
+  }
+  .degree {
+    margin: 98vw 0 0; /* clear of the lowest dots of any picture dealt here */
+  }
+  .role .logo.utd {
+    width: 72vw;
+  }
+}

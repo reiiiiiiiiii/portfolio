@@ -1,0 +1,59 @@
+/* ---------- Links ----------
+   Three words in a row across the sheet. A huge picture comes up from the bottom
+   left corner behind them and runs off the page. The only picture that lies under
+   the type: the words print over it. */
+.links {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: -14vw; /* the picture here comes up just under the Skills one */
+  padding: 38vw var(--pad) 24vw;
+  overflow-y: clip; /* plates waiting below the words must not make the page longer */
+}
+
+.links-art {
+  position: absolute;
+  z-index: 0; /* under the words, which come after it */
+  inset: 0;
+  aspect-ratio: auto;
+  --zoom: 1.25;
+  --x: 0.21;
+  --y: 0.87;
+  --turn: 20;
+  --sway: 1;
+  --pivot-y: 0.5;
+}
+
+.links a {
+  font-size: 9vw; /* with their marks, the three still fit across the sheet */
+  line-height: 1;
+}
+.links .link .logo {
+  width: 0.5em;
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .links {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: -12vw;
+    padding: 34vw var(--pad) 62vw;
+  }
+  .links a {
+    font-size: 17vw;
+    line-height: 0.95;
+  }
+  .links a:nth-of-type(2) {
+    align-self: center;
+  }
+  .links a:nth-of-type(3) {
+    align-self: flex-end;
+  }
+  .links-art {
+    --zoom: 1.2;
+    --x: 0.27;
+    --y: 0.74;
+  }
+}

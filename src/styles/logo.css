@@ -1,0 +1,148 @@
+/* Logos, printed like a word: three plates, each a copy of the logo cut out of a
+   block of ink (mask, so only the logo's shape counts, never its colours). --whole
+   is the logo; every plate prints all of it unless --mask-a/b/c say otherwise.
+   The first plate is the inner <i>, not the element itself: a mask on the element
+   would also cut the two plates inside it. Each logo sets its file and its size. */
+.logo {
+  display: block;
+  --mask-a: var(--whole);
+  --mask-b: var(--whole);
+  --mask-c: var(--whole);
+  --u: max(0.035vw, 0.5px);
+}
+.logo i,
+.logo::before,
+.logo::after {
+  background: currentColor;
+  -webkit-mask: var(--mask-a) center / contain no-repeat;
+  mask: var(--mask-a) center / contain no-repeat;
+}
+.logo i {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: var(--blend);
+}
+.logo::before {
+  -webkit-mask-image: var(--mask-b);
+  mask-image: var(--mask-b);
+}
+.logo::after {
+  -webkit-mask-image: var(--mask-c);
+  mask-image: var(--mask-c);
+}
+
+/* Brand logos (.brand: AWS and the clubs) print in their own colours, not the
+   three inks. Each part is one solid layer,
+   always in register (<i> on top, ::before under it, no ::after); instead of
+   plates sliding together the logo fades in like .fade. */
+.ink.logo.brand {
+  transition:
+    opacity 0.8s 0.35s,
+    translate 0.8s 0.35s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+.js .ink.logo.brand:not(.on),
+.reprint .ink.logo.brand {
+  opacity: 0;
+  translate: 0 12px;
+}
+.reprint .ink.logo.brand {
+  transition-duration: 0.3s;
+  transition-delay: 0s;
+}
+.ink.logo.brand i,
+.ink.logo.brand::before {
+  mix-blend-mode: normal;
+  transform: none;
+  opacity: 1;
+}
+/* translate: none is kept out of the rule above on purpose: the build's CSS minifier
+   folds transform: none + translate: none in one rule into a single transform and
+   loses the translate, so the smile would slide in on its own. */
+.ink.logo.brand::before,
+.ink.logo.brand::after {
+  content: none;
+  translate: none;
+}
+
+/* AWS: the letters (aws-word.svg) in squid ink, white on dark paper as AWS does
+   it, over the orange smile (aws-smile.svg). */
+.logo.aws {
+  aspect-ratio: 304 / 182;
+  --mask-a: url('../assets/art/aws-word.svg');
+  --mask-b: url('../assets/art/aws-smile.svg');
+  --letters: #232f3e;
+}
+[data-theme='dark'] .logo.aws {
+  --letters: #fff;
+}
+.ink.logo.aws i {
+  background: var(--letters);
+}
+.ink.logo.aws::before {
+  content: '';
+  background: #f90;
+}
+
+/* The clubs (Organizations). dfr.png is the club's own orange and green logo,
+   shown as it is. acmutd.png is the chapter logo cut out of its white background:
+   it only comes in black, so it prints black, or white on dark paper. */
+.logo.dfr {
+  aspect-ratio: 900 / 328;
+}
+.ink.logo.dfr i {
+  background: url('../assets/art/logos/dfr.png') center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.logo.acm {
+  aspect-ratio: 256 / 240;
+  --whole: url('../assets/art/logos/acmutd.png');
+  --mark: #000;
+}
+[data-theme='dark'] .logo.acm {
+  --mark: #fff;
+}
+.ink.logo.acm i {
+  background: var(--mark);
+}
+
+/* The school (Education): the UTD monogram and the university's name in one line,
+   in UT Dallas orange on either paper (the university asks for its marks in orange). */
+.logo.utd {
+  aspect-ratio: 424 / 33;
+  --whole: url('../assets/art/logos/utd.svg');
+}
+.ink.logo.utd i {
+  background: #e87500;
+}
+
+/* The marks in front of the links, sized with the word they stand by. */
+.logo.mail {
+  --whole: url('../assets/art/logos/mail.svg');
+}
+.logo.github {
+  --whole: url('../assets/art/logos/github.svg');
+}
+.logo.linkedin {
+  --whole: url('../assets/art/logos/linkedin.svg');
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24em;
+}
+.link .logo {
+  flex: none;
+  width: 0.62em;
+  aspect-ratio: 1;
+  translate: 0 -0.04em; /* level with the middle of the letters, not the line */
+  --u: max(0.006em, 0.5px);
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .logo {
+    width: 20vw;
+    margin-bottom: 4vw;
+  }
+}

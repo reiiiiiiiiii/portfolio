@@ -1,0 +1,133 @@
+/* ---------- Projects ----------
+   The word keeps running across the sheet. Under it the two projects interlock: one
+   shape off the right edge, one off the left. Each title touches its picture. */
+.projects {
+  margin-top: 7vw;
+}
+
+.marquee {
+  font-size: 9vw;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.track {
+  display: inline-flex;
+  gap: 0.35em;
+  padding-right: 0.35em;
+  mix-blend-mode: var(--blend);
+  animation: run 70s linear infinite;
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Rows overlap, so only the picture and the text of a project take clicks. */
+.project {
+  display: block;
+  position: relative;
+  pointer-events: none;
+}
+.project .print,
+.project .copy {
+  pointer-events: auto;
+}
+.project .copy {
+  position: absolute;
+}
+.project h3 {
+  font-size: 9vw;
+  line-height: 0.9;
+}
+.project p {
+  margin-top: 0.7em;
+}
+
+.project .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 34vw;
+}
+.project .copy p {
+  max-width: none;
+}
+
+.p-first .print {
+  width: 62vw;
+  margin: -10vw 0 0 60vw;
+  top: -3vw;
+  --turn: -6;
+  --sway: 2.4;
+  --pivot-y: 0.5;
+}
+.p-first .copy {
+  left: 32vw;
+  top: 17vw; /* under the running word */
+  align-items: flex-end; /* up against the shell */
+  text-align: right;
+}
+
+.p-second {
+  margin-top: -22vw; /* -16vw, less the first picture's extra 6vw */
+}
+.p-second .print {
+  width: 60vw;
+  margin-left: -19vw;
+  top: -3vw;
+  --turn: 8;
+  --sway: 2;
+  --pivot-y: 0.5;
+}
+.p-second .copy {
+  left: 33vw;
+  top: 14vw;
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .projects {
+    margin-top: 14vw;
+  }
+  .marquee,
+  .project h3 {
+    font-size: 16vw;
+  }
+  .project .copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    margin: -28vw var(--pad) 0; /* -18vw, less the picture's extra 10vw */
+  }
+
+  .p-first .print {
+    width: 114vw;
+    margin: -8vw 0 0 25vw;
+    top: -5vw;
+  }
+  .p-first .copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .p-second {
+    margin-top: 16vw;
+  }
+  .p-second .print {
+    width: 110vw;
+    margin-left: -39vw;
+    top: -5vw;
+  }
+  .p-second h3 {
+    align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

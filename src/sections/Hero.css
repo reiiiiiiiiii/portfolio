@@ -1,0 +1,64 @@
+/* ---------- Hero ----------
+   A big picture that sways gently while its three ink layers wind slowly round
+   it (--twist). Its top is in full view; it runs off the right edge and past the
+   bottom of the first screen. Its window is the full width, so only the page's
+   own edges ever cut it. */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+}
+
+.hero-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% + 22vw);
+  aspect-ratio: auto;
+  --zoom: 1.24;
+  --x: 0.8;
+  --y: 0.485;
+  --turn: -18;
+  --sway: 0.8;
+  --pivot-y: 0.5;
+  --twist: 1;
+}
+
+/* The name sits on the bottom edge of the first screen; the three links run under it. */
+.sign {
+  position: absolute;
+  left: var(--pad);
+  bottom: 0;
+  padding-bottom: clamp(20px, 4svh, 44px);
+}
+
+.name {
+  display: block;
+  width: max-content;
+  font-size: min(32vw, 64svh);
+  line-height: 0.74;
+  padding-bottom: 0.08em;
+  margin-left: -0.05em;
+}
+
+.hero-links {
+  display: flex;
+  gap: 0.9em;
+  font-size: clamp(1.5rem, 2.6vw, 2.8rem);
+  line-height: 1;
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .hero-art {
+    height: calc(100% + 30vw);
+    --zoom: 1.6;
+    --x: 0.8;
+    --y: 0.3;
+  }
+  .name {
+    font-size: min(46vw, 50svh);
+  }
+  .hero-links {
+    font-size: 6.4vw;
+  }
+}

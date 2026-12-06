@@ -1,0 +1,61 @@
+/* ---------- Experience (the internship) ----------
+   A picture comes in from the left edge, under the word. Clicking it changes the
+   paper. The internship sits to its right, set like a role under Organizations
+   (.role: logo, title, date). */
+.intern {
+  padding-top: 20vw; /* clear room under the name before the next section */
+  padding-left: var(--pad);
+}
+
+/* The middle pictures (here, Organizations, the projects, Skills) are drawn a bit
+   bigger than their place in the flow: in-flow ones are pulled back up and left by
+   half the extra (top / left), and whatever follows them takes the extra back in its
+   own top margin (not the picture's margin-bottom: two negative margins collapse
+   into the larger one), so the picture grows round its middle and nothing after it
+   moves. */
+.orb {
+  width: 68vw;
+  margin: -2vw 0 0 -28vw;
+  top: -3vw;
+  --sway: 3;
+  --pivot-y: 0.5;
+}
+
+.switch {
+  position: absolute;
+  width: 76%;
+  height: 76%;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.intern .copy {
+  width: 34vw;
+  min-height: 46vw;
+  margin: -52vw 0 0 51vw; /* -46vw, less the orb's extra 6vw */
+}
+
+/* Narrow screens (see the end of styles/type.css). */
+@media (max-width: 760px) {
+  .intern {
+    padding-top: 26vw;
+  }
+  .orb {
+    width: 110vw;
+    margin: -4vw 0 0 -51vw;
+    top: -5vw;
+  }
+  .intern .copy {
+    width: 42vw;
+    min-height: 74vw;
+    margin: -84vw 0 0 50vw;
+  }
+  .intern h3 {
+    white-space: normal; /* the title is set like a role's but the column is narrow */
+  }
+}
