@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { PaperButton } from './components/PaperButton';
+import { SectionNav } from './components/SectionNav';
 import { syncThemeColor } from './paper';
 import { PressProvider } from './press/PressProvider';
 // Sections in page order: their stylesheets load in this order (see styles/base.css).
@@ -24,6 +25,7 @@ export function App() {
   return (
     <PressProvider>
       <PaperButton />
+      <SectionNav />
       <Hero />
       <main>
         <Experience />

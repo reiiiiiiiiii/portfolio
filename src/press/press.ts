@@ -1,8 +1,9 @@
 // The press: every .print element is a window onto one picture from art/, printed
 // the way a risograph would. The picture is split into three ink plates, each drawn
 // as halftone dots at its own angle, and the plates are laid down one after another
-// as the element scrolls into view. While nothing else happens the picture sways a
-// little underneath the dot screen and the plates wander, so the print never sits still.
+// as the element scrolls into view. While nothing else happens the picture sways and
+// floats a little underneath the dot screen and the plates wander, so the print never
+// sits still.
 //
 // Light paper: inks are multiplied (more ink = darker). Dark paper: the picture is
 // printed as a negative in light inks that add up (more ink = brighter), so the white
@@ -37,12 +38,24 @@
 //              one plate after the other, so the colours spiral round it (default 0)
 //   --cell     halftone dot spacing in CSS pixels (set once for the whole page)
 //
+// A small picture can sit on top of a big one (a perch, add(..., onto)). Which two
+// pictures meet there is dealt every visit, so the press settles the small one: it
+// measures both pictures' ink and lets the small one drop from where the stylesheet
+// puts it until the two are a set distance apart, whatever their shapes. From then
+// on it floats along with the picture under it, so that distance holds. On the
+// small picture's element:
+//   --gap      how near its ink may come to the ink of the picture under it, in vw
+//   --reach    the furthest it may drop, in vw
+//   --drop     set by the press: how far it dropped (the stylesheet adds it to top)
+//
 // Things to tune here:
 //   REST / FAR / HOVER   how far the plates sit out of register at rest, before
 //                        printing, and under the mouse
 //   DRIFT                how far each plate wanders by itself when idle
-//   IDLE                 how lively all idle motion is (sway, bob, wander, twist and
-//                        the slow breathing of the plates on pictures and text), 1 = calm
+//   IDLE                 how lively all idle motion is (sway, wander, twist and the
+//                        slow breathing of the plates on pictures and text), 1 = calm
+//   SWING                how far the pictures swing when idle, times each spot's --sway
+//   FLOAT                how far each picture floats about when idle, as a share of its size
 //   GROW                 how much each picture slowly swells and shrinks when idle
 //   HUE_SWEEP            how far a one-hue picture's hue turns either way, degrees
 //
@@ -61,6 +74,8 @@ const FAR: Pair[] = [[-26, 10], [30, -18], [-14, -30]]; // px, where a plate sta
 const HOVER: Pair[] = [[-7, 3], [8, -5], [-3, -8]]; // px, extra spread under the mouse
 const DRIFT = 2.4; // px
 const IDLE = 1.4;
+const SWING = 1.1;
+const FLOAT = 0.008; // ±0.8% of the picture's shorter side, each way (a little more up and down)
 const GROW = 0.012; // ±1.2% of the picture's size, around its pivot
 const HUE_SWEEP = 70; // degrees
 const MAX_PIXELS = 3.2e6; // biggest canvas we are willing to fill every frame
@@ -98,6 +113,7 @@ class PictureWindow {
   hover = 0;
   visible = false;
   mouse: Pair | null = null; // the mouse in window px, null for touch and pens
+  host: PictureWindow | null = null; // a perch: the picture it sits on (the two float as one)
   private pic: Picture | null = null;
   private theme: Theme | null = null;
   private place!: Placement;
@@ -112,11 +128,12 @@ class PictureWindow {
   private gone = false;
 
   constructor(
-    private readonly el: HTMLElement,
+    readonly el: HTMLElement,
     private readonly canvas: HTMLCanvasElement,
     art: string,
-    private readonly index: number,
+    readonly index: number,
     private readonly still: boolean,
+    loaded: () => void,
   ) {
     this.shown = still ? 1 : 0;
     const gl = (this.gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true }));
@@ -135,6 +152,7 @@ class PictureWindow {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         }
         this.resize();
+        loaded();
       })
       .catch((err: Error) => console.error(err.message));
 
@@ -264,6 +282,41 @@ class PictureWindow {
     return { pw, ph, cx: w * place.x, cy: h * place.y, lpx: (place.pivotX - 0.5) * pw, lpy: (place.pivotY - 0.5) * ph };
   }
 
+  // The edge of the picture's ink where it lies at rest (turned, not swung), in window
+  // px: x, y, x, y... Null until the picture has loaded and its element is laid out.
+  ink(): Float32Array | null {
+    const { pic, el } = this;
+    if (!pic || !this.w || !el.clientWidth) return null;
+    const L = this.layout(pic);
+    const rect = el.getBoundingClientRect();
+    const k = L.pw / pic.w;
+    const c = Math.cos(rad(this.place.turn)) * k;
+    const s = Math.sin(rad(this.place.turn)) * k;
+    const points = new Float32Array(pic.outline.length);
+    for (let i = 0; i < points.length; i += 2) {
+      const x = pic.outline[i] - pic.w / 2;
+      const y = pic.outline[i + 1] - pic.h / 2;
+      points[i] = rect.left + L.cx + c * x - s * y;
+      points[i + 1] = rect.top + L.cy + s * x + c * y;
+    }
+    return points;
+  }
+
+  // How far the picture has floated from its place at time t, in px. A perch goes
+  // wherever the picture under it goes, so the gap between the two holds.
+  private floated(t: number): Pair {
+    const { host, pic } = this;
+    if (host && !host.gone && host.pic && host.w) return host.floated(t);
+    if (this.still || !pic) return [0, 0];
+    const L = this.layout(pic);
+    const far = FLOAT * Math.min(L.pw, L.ph);
+    const phase = this.index * 1.7;
+    return [
+      far * (Math.sin(t * 0.43 + phase) * 0.75 + Math.sin(t * 0.19 + phase * 1.9) * 0.25),
+      far * 1.2 * (Math.cos(t * 0.51 + phase * 1.3) * 0.75 + Math.cos(t * 0.23 + phase * 0.7) * 0.25),
+    ];
+  }
+
   // Draw again right now with the same inputs as last time (after a resize or a
   // change of paper, so the canvas never shows a stale or empty frame).
   private redraw() {
@@ -292,14 +345,14 @@ class PictureWindow {
     const target = this.still ? 1 : clamp01((innerHeight - rect.top - rect.height * 0.1) / reach) * cover;
     this.shown += (target - this.shown) * (1 - Math.exp(-dt * (cover ? 2.2 : 11)));
 
-    // Idle: the picture swings around its pivot, bobs a few pixels and slowly swells
-    // and shrinks a hair around the pivot (so the edge it runs off stays put).
+    // Idle: the picture swings around its pivot, floats about in a slow loop that
+    // never quite repeats (further for a bigger picture) and slowly swells and
+    // shrinks a hair around the pivot (so the edge it runs off stays put).
     const phase = this.index * 1.7;
     const idle = this.still ? 0 : IDLE;
-    const swing = idle * place.sway * (Math.sin(t * 0.7 + phase) * 0.7 + Math.sin(t * 0.29 + phase * 2.1) * 0.3);
+    const swing = idle * SWING * place.sway * (Math.sin(t * 0.48 + phase) * 0.7 + Math.sin(t * 0.2 + phase * 2.1) * 0.3);
     const grow = 1 + (this.still ? 0 : GROW) * Math.sin(t * 0.23 + phase * 0.8);
-    const bobX = idle * Math.sin(t * 0.33 + phase) * 2.5;
-    const bobY = idle * Math.cos(t * 0.41 + phase * 1.3) * 3;
+    const [bobX, bobY] = this.floated(t);
 
     // The pivot stays where the turned (not yet swung) picture puts it.
     const c0 = Math.cos(rad(place.turn));
@@ -370,6 +423,31 @@ class PictureWindow {
   }
 }
 
+// How far the outline `small` can drop (px, 0..reach) before any of it comes within
+// `gap` px of the outline `big` under it.
+function dropOnto(small: Float32Array, big: Float32Array, gap: number, reach: number): number {
+  const clear = (drop: number) => {
+    for (let i = 0; i < small.length; i += 2) {
+      const x = small[i];
+      const y = small[i + 1] + drop;
+      for (let j = 0; j < big.length; j += 2) {
+        if ((x - big[j]) ** 2 + (y - big[j + 1]) ** 2 < gap * gap) return false;
+      }
+    }
+    return true;
+  };
+  if (clear(reach)) return reach;
+  if (!clear(0)) return 0;
+  let lo = 0;
+  let hi = reach;
+  while (hi - lo > 0.5) {
+    const mid = (lo + hi) / 2;
+    if (clear(mid)) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
 function readTheme(): Theme {
   const css = getComputedStyle(document.documentElement);
   const ink = (name: string): Rgb => {
@@ -390,10 +468,11 @@ export interface Press {
   retheme(): void;
   /**
    * Print the picture `art` in `el`, onto `canvas` (a child of it). `index` is the
-   * picture's place on the page, so neighbours idle out of step. Returns a function
-   * that stops printing it.
+   * picture's place on the page, so neighbours idle out of step. `onto` is the index
+   * of the picture this one sits on top of, if it is a perch: the press settles it
+   * onto that one (see the top of this file). Returns a function that stops printing it.
    */
-  add(el: HTMLElement, canvas: HTMLCanvasElement, art: string, index: number): () => void;
+  add(el: HTMLElement, canvas: HTMLCanvasElement, art: string, index: number, onto?: number): () => void;
   /** Start the frame loop and listen to the mouse, scrolling and resizing. */
   start(): void;
   /** Stop all of that again. */
@@ -404,6 +483,7 @@ export interface Press {
 export function createPress(): Press {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const prints = new Set<PictureWindow>();
+  const perched = new Map<PictureWindow, number>(); // a small picture -> the index of the one under it
   const root = document.documentElement;
   let theme: Theme | null = null;
 
@@ -421,7 +501,31 @@ export function createPress(): Press {
     pointer = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null;
     for (const p of prints) p.mouse = pointer;
   };
-  const onResize = () => prints.forEach((p) => p.resize());
+  const onResize = () => {
+    prints.forEach((p) => p.resize());
+    settle();
+  };
+
+  // Every perched picture is measured where the stylesheet puts it (no --drop) and
+  // dropped onto the picture under it. Run again whenever either could have changed:
+  // a picture loaded, the window was resized. Nothing happens while one of the two
+  // is not there yet or not laid out (perches are left out on narrow screens).
+  function settle() {
+    const vw = innerWidth / 100;
+    for (const [small, onto] of perched) {
+      small.el.style.removeProperty('--drop');
+      const under = [...prints].find((p) => p.index === onto);
+      small.host = under ?? null;
+      const ink = small.ink();
+      const inkUnder = under?.ink();
+      if (!ink || !inkUnder) continue;
+      const css = getComputedStyle(small.el);
+      const gap = parseFloat(css.getPropertyValue('--gap')) || 0;
+      const reach = parseFloat(css.getPropertyValue('--reach')) || 0;
+      const drop = dropOnto(ink, inkUnder, gap * vw, reach * vw);
+      small.el.style.setProperty('--drop', `${(drop / vw).toFixed(2)}vw`);
+    }
+  }
 
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -455,13 +559,15 @@ export function createPress(): Press {
       theme = readTheme();
       for (const p of prints) p.setTheme(theme, true);
     },
-    add(el, canvas, art, index) {
-      const p = new PictureWindow(el, canvas, art, index, still);
+    add(el, canvas, art, index, onto) {
+      const p = new PictureWindow(el, canvas, art, index, still, settle);
       p.mouse = pointer;
       p.setTheme((theme ??= readTheme()), true);
       prints.add(p);
+      if (onto !== undefined) perched.set(p, onto);
       return () => {
         prints.delete(p);
+        perched.delete(p);
         p.dispose();
       };
     },

@@ -1,0 +1,44 @@
+/* ---------- Section bar ----------
+   Stays at the top of the screen, beside the paper button and as tall as it: a strip
+   of bare paper, so the small words read over a picture. Three short words: it fits
+   beside the button on the narrowest phone. */
+.section-nav {
+  position: fixed;
+  top: var(--bar-edge);
+  left: calc(var(--bar-edge) + var(--bar) + 8px);
+  z-index: 5;
+  display: flex;
+  height: var(--bar);
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: clamp(11px, 0.85vw, 14px);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.6s;
+}
+
+/* Where a jump lands: the section's heading just under the bar. */
+h2[id] {
+  scroll-margin-top: calc(var(--bar-edge) * 2 + var(--bar) + 1vw);
+}
+
+/* The words are quiet until pointed at; the section on screen stays loud. */
+.section-nav a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0 0.7em;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+.section-nav a:hover,
+.section-nav a:focus-visible,
+.section-nav a[aria-current] {
+  opacity: 1;
+}
+.section-nav a:focus-visible {
+  outline-offset: -5px; /* inside the bar */
+  border-radius: 999px;
+}

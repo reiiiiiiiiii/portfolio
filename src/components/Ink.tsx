@@ -5,6 +5,8 @@ interface InkProps {
   text: string;
   as?: 'span' | 'h1' | 'h2' | 'h3';
   className?: string;
+  /** For a heading the bar at the top jumps to (components/SectionNav.tsx). */
+  id?: string;
   'aria-hidden'?: boolean;
 }
 
@@ -13,10 +15,10 @@ interface InkProps {
  * ::before and ::after (copies of data-text) the other two (styles/ink.css). The
  * plates slide into register when it scrolls into view.
  */
-export function Ink({ text, as: Tag = 'span', className, ...aria }: InkProps) {
+export function Ink({ text, as: Tag = 'span', className, ...rest }: InkProps) {
   const ref = useReveal();
   return (
-    <Tag ref={ref} className={className ? `ink ${className}` : 'ink'} data-text={text} {...aria}>
+    <Tag ref={ref} className={className ? `ink ${className}` : 'ink'} data-text={text} {...rest}>
       {text}
     </Tag>
   );

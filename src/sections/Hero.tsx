@@ -19,7 +19,7 @@ export function Hero() {
           <Ink as="h1" className="name" text={name} />
           <nav className="hero-links" aria-label="Links">
             {links.map((link) => (
-              <SiteLink key={link.label} {...link} />
+              <SiteLink key={link.label} {...link} colour />
             ))}
           </nav>
         </div>

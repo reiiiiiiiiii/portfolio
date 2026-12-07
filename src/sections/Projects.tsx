@@ -1,4 +1,5 @@
 import { Fade, Ink } from '../components/Ink';
+import { Perch } from '../components/Perch';
 import { Print } from '../components/Print';
 import { projects, type ProjectItem } from '../content';
 import { usePlace } from '../press/context';
@@ -17,16 +18,16 @@ const RUN = 8;
 
 export function Projects() {
   return (
-    <section className="projects" id="projects">
-      <h2 className="marquee" aria-label="Projects">
+    <section className="projects">
+      <h2 className="marquee" id="projects" aria-label="Projects">
         <span className="track" aria-hidden="true">
           {Array.from({ length: RUN }, (_, i) => (
             <Ink key={i} text="Projects" />
           ))}
         </span>
       </h2>
-      {/* A small extra picture on the edge the first project leaves bare (Projects.css). */}
-      <Print spot="aside" className="aside" />
+      {/* A small picture that sits on top of the second project's (Projects.css). */}
+      <Perch above="project-2" />
       {projects.map((project, i) => (
         <Project key={project.name} {...project} {...PLACES[i]} />
       ))}
@@ -35,7 +36,7 @@ export function Projects() {
 }
 
 // A picture off one edge and, touching it, the name and what it is built with. A
-// project with a link is the link.
+// project with a link is the link, opened in a new tab.
 function Project({ name, stack, href, className, spot }: ProjectItem & Place) {
   const place = usePlace(spot);
   const body = (
@@ -48,7 +49,7 @@ function Project({ name, stack, href, className, spot }: ProjectItem & Place) {
     </>
   );
   return href ? (
-    <a className={`project ${className}`} href={href} {...place}>
+    <a className={`project ${className}`} href={href} target="_blank" rel="noreferrer" {...place}>
       {body}
     </a>
   ) : (

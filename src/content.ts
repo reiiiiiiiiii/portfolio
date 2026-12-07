@@ -6,7 +6,7 @@ const keep = (words: string) => words.replaceAll(' ', String.fromCharCode(0xa0))
 
 /** Logos printed in their own colours (styles/logo.css). */
 export type Brand = 'aws' | 'dfr' | 'acm' | 'utd';
-/** Marks printed in the three inks, in front of the links. */
+/** Marks in front of the links: three inks, or their owners' colours when asked (<SiteLink colour>). */
 export type Mark = 'mail' | 'github' | 'linkedin';
 
 export interface LinkItem {
@@ -36,10 +36,18 @@ export interface SkillRow {
 
 export const name = 'Rei';
 
+/** Where the bar at the top of the screen jumps to, in page order: each id is on its
+ *  section's heading (src/sections). */
+export const sections = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+] as const;
+
 export const links: readonly LinkItem[] = [
-  { label: 'Email', href: 'mailto:shibatani.rei@gmail.com', mark: 'mail' },
-  { label: 'GitHub', href: 'https://github.com/reiiiiiiiiii', mark: 'github' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rei-shibatani-321017335/', mark: 'linkedin' },
+  { label: 'GitHub', href: 'https://github.com/reiiiiiiiiii', mark: 'github' },
+  { label: 'Email', href: 'mailto:shibatani.rei@gmail.com', mark: 'mail' },
 ];
 
 export const experience: RoleItem = {

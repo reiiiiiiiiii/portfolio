@@ -2,32 +2,27 @@
    The word keeps running across the sheet. Under it the two projects interlock: one
    shape off one edge, the next off the other (which is which is dealt every visit).
    The first is drawn bigger and the second smaller, so the two read as a pair, not
-   as more of the same. Each title touches its picture.
+   as more of the same. Each title stands right beside its picture, never under it:
+   pictures print over the type, so any ink that reached the words would cover them.
    Per project: --w the picture's width, --off how far it hangs off its edge,
-   --touch how far the words reach in under it. */
+   --touch how far the words reach into the picture's square. It is set so that
+   whichever picture is dealt here stays at least 1.5vw clear of the words through
+   its whole sway (the widest are the loop and the cube frames). */
 .projects {
   position: relative;
   margin-top: 7vw;
 }
 
-/* The one extra picture on the sheet: a small one beside the first project, on the
-   edge its picture leaves free, where the paper would otherwise be bare from the
-   running word down to the second project. It is not dealt a side: it follows the
-   first project's. Left out on narrow screens, where nothing stands beside anything. */
-.aside {
-  position: absolute;
-  top: 18vw;
-  width: 28vw;
-  --off: -10vw; /* how far it hangs off its edge */
+/* The perch on the second project's picture (styles/print.css): the edge above that
+   picture is bare from the running word down, beside the first project's words. It
+   starts under the word and drops onto the picture, so it ends up beside the lower
+   half of the first project's picture, not level with its middle. */
+.above-project-2 {
+  --top: 19vw;
+  --w: 30vw;
+  --off: -10vw;
+  --reach: 24;
   --turn: 14;
-  --sway: 2;
-  --pivot-y: 0.5;
-}
-.projects:has(.p-first[data-side='right']) .aside {
-  left: var(--off);
-}
-.projects:has(.p-first[data-side='left']) .aside {
-  right: var(--off);
 }
 
 .marquee {
@@ -101,7 +96,7 @@
 .p-first {
   --w: 71vw;
   --off: -26vw;
-  --touch: 4vw;
+  --touch: 0.8vw;
 }
 .p-first .print {
   margin-top: -3vw;
@@ -118,7 +113,7 @@
   margin-top: -26vw; /* starts beside the lower end of the first picture */
   --w: 51vw;
   --off: -16vw;
-  --touch: 7vw;
+  --touch: -0.2vw;
 }
 .p-second .print {
   top: 1vw;
@@ -134,9 +129,6 @@
 @media (max-width: 760px) {
   .projects {
     margin-top: 14vw;
-  }
-  .aside {
-    display: none;
   }
   .marquee,
   .project h3 {
@@ -175,10 +167,14 @@
   .p-second {
     margin-top: 16vw;
     --w: 94vw;
-    --off: -33vw;
+    --off: -34.2vw;
   }
   .p-second .print {
     top: -5vw;
+  }
+  /* Its stack line runs the full width, so it waits lower: under every picture's ink. */
+  .p-second[data-side] .copy {
+    margin-top: -24vw;
   }
 }
 

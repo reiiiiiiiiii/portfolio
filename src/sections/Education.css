@@ -26,6 +26,19 @@
   right: var(--off);
 }
 
+/* The perch on this picture (styles/print.css), taken when the two pictures above
+   both hang off the other edge: this edge is then bare all the way up. It stands
+   beside the roles above, which leave less room than the other perches have, so it
+   is the smallest and hangs further off the edge: any picture stays 4.5vw clear of
+   the longest role. */
+.above-education {
+  --top: -47vw;
+  --w: 27.5vw;
+  --off: -11.5vw;
+  --reach: 23;
+  --turn: -12;
+}
+
 .school .head {
   margin-inline: auto;
   top: -6vw; /* only the word moves up: the degree keeps its place */

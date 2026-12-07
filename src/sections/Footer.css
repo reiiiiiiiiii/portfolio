@@ -1,20 +1,26 @@
 /* ---------- Links ----------
-   Three words in a row across the sheet. A huge picture comes up from a bottom
-   corner behind them (left or right, dealt every visit) and runs off the page. The
-   only picture that lies under the type: the words print over it. */
+   A huge picture comes up from a bottom corner (left or right, dealt every visit)
+   and runs off the page. The three links stand in a column in the other bottom
+   corner, their marks in a line down its near edge. Nothing lies on the picture:
+   the column starts under the Skills picture above it and is narrow enough to keep
+   clear of every picture that can be dealt here, so the type size, the paddings and
+   the picture's placement belong together. */
 .links {
   position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: max-content;
+  justify-content: end; /* picture on the left: the column keeps to the right */
   margin-top: -14vw; /* the picture here comes up just under the Skills one */
-  padding: 38vw var(--pad) 24vw;
+  padding: 40vw var(--pad) 7vw;
   overflow-y: clip; /* plates waiting below the words must not make the page longer */
+}
+.links[data-side='right'] {
+  justify-content: start;
 }
 
 .links-art {
   position: absolute;
-  z-index: 0; /* under the words, which come after it */
+  z-index: 0;
   inset: 0;
   aspect-ratio: auto;
   --zoom: 1.25;
@@ -29,35 +35,37 @@
 }
 
 .links a {
-  font-size: 9vw; /* with their marks, the three still fit across the sheet */
+  justify-self: start; /* only as wide as its word */
+  font-size: 8vw; /* the longest, LinkedIn, still clears the picture beside it */
   line-height: 1;
 }
 .links .link .logo {
   width: 0.5em;
 }
 
-/* Narrow screens (see the end of styles/type.css). */
+/* Narrow screens (see the end of styles/type.css): no room beside the picture, so
+   the links stand above it, stepping across the sheet, and the picture starts
+   under the last of them. */
 @media (max-width: 760px) {
   .links {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: 1fr;
     margin-top: -12vw;
-    padding: 34vw var(--pad) 62vw;
+    padding: 34vw var(--pad) 95.6vw;
   }
   .links a {
     font-size: 17vw;
     line-height: 0.95;
   }
   .links a:nth-of-type(2) {
-    align-self: center;
+    justify-self: center;
   }
   .links a:nth-of-type(3) {
-    align-self: flex-end;
+    justify-self: end;
   }
   .links-art {
     --zoom: 1.2;
     --x: 0.27;
-    --y: 0.74;
+    --y: 0.79;
   }
   .links[data-side='right'] .links-art {
     --x: 0.73;

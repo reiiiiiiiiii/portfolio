@@ -4,12 +4,12 @@
    register like the printed words (two of the inks peek out on either side). */
 .paper-button {
   position: fixed;
-  top: clamp(12px, 1.4vw, 20px);
-  left: clamp(12px, 1.4vw, 20px);
+  top: var(--bar-edge);
+  left: var(--bar-edge);
   z-index: 5;
   display: grid;
   place-items: center;
-  width: clamp(30px, 2.4vw, 38px);
+  width: var(--bar);
   aspect-ratio: 1;
   padding: 0;
   border: 0;

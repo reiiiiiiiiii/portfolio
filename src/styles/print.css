@@ -2,7 +2,8 @@
    The element is a window; the numbers say where the picture sits in it (see the
    top of src/press/press.ts). Pictures lie on top of the type: each dot covers the words
    under it, the gaps between dots let them through, bare canvas is see-through.
-   The one exception is the picture behind the links at the foot (.links-art). */
+   The one exception is the picture at the foot (.links-art): it lies under the type,
+   and the links there stand clear of it (sections/Footer.css). */
 .print {
   position: relative;
   z-index: 1;
@@ -23,9 +24,8 @@
    the rest may share an edge with their neighbour, but never three in a row.
    A section also knows the side of the picture above it ([data-after], and
    [data-stacked] when the two share an edge) and sets its words against that, so
-   no deal leaves one side of the sheet bare. One picture per section, plus a
-   single small extra (.aside, sections/Projects.css) where a bare patch is left
-   whatever the deal.
+   no deal leaves one side of the sheet bare. One picture per section, plus two
+   small ones that sit on top of a section's picture (.perch, below).
    Sizes vary a little, within 85-115% of where they started: Organizations,
    Education and the second project are small (85%), the first project big (115%),
    the orb and Skills as they were. Keep that when moving a spot. */
@@ -54,6 +54,59 @@
   --art-zoom: 0.86;
   --art-sweep: 0.3;
   --art-ink: 1.4;
+}
+
+/* The cut gem: as wide as its square, so it is drawn a little smaller. It is meant
+   to stay a cool colour, so like the planet it only gets a little of the one-hue
+   gradient (aqua to teal and blue, not round to green and violet). */
+[data-art='gem'] {
+  --art-zoom: 0.9;
+  --art-sweep: 0.35;
+}
+
+/* The spike star and the folded star: their points run out to the edge of their
+   square, so they are drawn a little smaller too. The folded star's marbling is
+   deep violet all over: with a little less ink the swirls still show on light
+   paper instead of filling in. */
+[data-art='spikes'] {
+  --art-zoom: 0.9;
+}
+[data-art='fold'] {
+  --art-zoom: 0.85;
+  --art-ink: 0.8;
+}
+
+/* ---------- Perches ----------
+   A small picture on top of a section's big one: same edge, just above it, in the
+   stretch of that edge the section before leaves bare beside its words, so the two
+   read as one group and the small one is not loose on the paper. Which perches are
+   taken follows from the sides dealt this visit (dealPerches in src/press/context.ts);
+   components/Perch.tsx prints one and gives it its picture's side.
+   The section's stylesheet says where it starts (.above-<spot>): --top, as high as it
+   may stand, --w its width, --off how far it hangs off the edge, and --reach, how
+   far it may drop (vw). The press then lets it drop (--drop) until its ink is --gap
+   (vw) from the ink of the picture under it, whichever two were dealt (see the top
+   of src/press/press.ts). Everywhere between --top and --top + --reach has to be
+   clear of words for every picture.
+   Left out on narrow screens, where nothing stands beside anything. */
+.perch {
+  position: absolute;
+  top: calc(var(--top) + var(--drop, 0vw));
+  width: var(--w);
+  --gap: 5;
+  --sway: 2;
+  --pivot-y: 0.5;
+}
+.perch[data-side='left'] {
+  left: var(--off);
+}
+.perch[data-side='right'] {
+  right: var(--off);
+}
+@media (max-width: 760px) {
+  .perch {
+    display: none;
+  }
 }
 
 .print canvas {

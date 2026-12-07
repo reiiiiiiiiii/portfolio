@@ -37,13 +37,13 @@
    plates sliding together the logo fades in like .fade. */
 .ink.logo.brand {
   transition:
-    opacity 0.8s 0.35s,
-    translate 0.8s 0.35s cubic-bezier(0.16, 0.8, 0.2, 1);
+    opacity 1.2s 0.2s cubic-bezier(0.25, 0.6, 0.3, 1),
+    translate 1.4s 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .js .ink.logo.brand:not(.on),
 .reprint .ink.logo.brand {
   opacity: 0;
-  translate: 0 12px;
+  translate: 0 6px;
 }
 .reprint .ink.logo.brand {
   transition-duration: 0.3s;
@@ -126,6 +126,35 @@
 .logo.linkedin {
   --whole: url('../assets/art/logos/linkedin.svg');
 }
+
+/* The marks in their owners' colours (<SiteLink colour>: the hero and the foot of the sheet).
+   GitHub's mark is black, or white on dark paper, as GitHub sets it; the envelope
+   belongs to nobody, so it goes with it. LinkedIn is its blue square with the "in"
+   white on either paper: a white tile (::before) just inside the square shows
+   through the letters. */
+.logo.brand.mail,
+.logo.brand.github {
+  --mark: #181717;
+}
+[data-theme='dark'] .logo.brand.mail,
+[data-theme='dark'] .logo.brand.github {
+  --mark: #fff;
+}
+.ink.logo.brand.mail i,
+.ink.logo.brand.github i {
+  background: var(--mark);
+}
+.ink.logo.brand.linkedin i {
+  background: #0a66c2;
+}
+.ink.logo.brand.linkedin::before {
+  content: '';
+  inset: 8%;
+  background: #fff;
+  -webkit-mask: none;
+  mask: none;
+}
+
 .link {
   display: inline-flex;
   align-items: center;

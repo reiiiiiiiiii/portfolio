@@ -35,8 +35,20 @@
   display: grid;
   row-gap: 3.6vw;
   width: max-content;
-  margin: 3vw 0 0 var(--col);
+  margin: 4.2vw 0 0 var(--col);
 }
+/* The perch on this picture (styles/print.css), taken when the picture above (the
+   internship's) hangs off the other edge: this edge is then bare from under the
+   internship down to here. It starts under the internship's dates and drops past the
+   end of the word onto the picture. */
+.above-organizations {
+  --top: -15vw;
+  --w: 30vw;
+  --off: -10vw;
+  --reach: 24;
+  --turn: 12;
+}
+
 /* Narrower than the column, so with the picture on the right they are set from the
    right: as far from that picture as they are from one on the left. */
 .exp[data-side='right'] .roles {

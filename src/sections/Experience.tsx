@@ -11,8 +11,8 @@ import './Experience.css';
 export function Experience() {
   const switchPaper = usePaperSwitch();
   return (
-    <section className="intern" id="experience" {...usePlace('orb')}>
-      <Ink as="h2" className="wide" text="Experience" />
+    <section className="intern" {...usePlace('orb')}>
+      <Ink as="h2" id="experience" className="wide" text="Experience" />
       <Print spot="orb" className="orb">
         <button
           className="switch"

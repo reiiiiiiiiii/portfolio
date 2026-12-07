@@ -3,13 +3,26 @@ import { pictureNames } from './pictures';
 import type { Press } from './press';
 
 // The spots on the sheet that hold a picture, top to bottom: one per section, then the
-// extras (small pictures that only fill a bare patch). A spot's placement is in the
-// stylesheets and stays with the spot; its place in this list sets how it idles.
+// perches (small pictures that sit on top of a section's big one, see dealPerches).
+// A spot's placement is in the stylesheets and stays with the spot; its place in this
+// list sets how it idles.
 const MAIN = ['hero', 'orb', 'organizations', 'education', 'project-1', 'project-2', 'skills', 'links'] as const;
-const EXTRA = ['aside'] as const;
-export const SPOTS = [...MAIN, ...EXTRA] as const;
-export type Spot = (typeof SPOTS)[number];
 type MainSpot = (typeof MAIN)[number];
+
+// A perch: a small picture on the same edge as a section's big one, just above it,
+// in the stretch of that edge the section before leaves bare beside its words. The
+// two read as one group. Each perch lists the pictures that would reach into its
+// stretch from the same edge: it is only open when all of them were dealt the other.
+const PERCHES = {
+  organizations: ['orb'],
+  education: ['organizations', 'orb'],
+  'project-2': ['project-1'],
+} as const satisfies Partial<Record<MainSpot, readonly MainSpot[]>>;
+export type PerchHost = keyof typeof PERCHES;
+const HOSTS = Object.keys(PERCHES) as PerchHost[];
+
+export const SPOTS = [...MAIN, ...HOSTS.map((host) => `above-${host}` as const)] as const;
+export type Spot = (typeof SPOTS)[number];
 export type Deal = Record<Spot, string>;
 
 // Every visit the pictures in art/ are shuffled and dealt to the spots, so no shape
@@ -27,8 +40,8 @@ export function dealPictures(): Deal {
 
 // Every visit each section's spot is also dealt a side of the sheet: the edge its
 // picture hangs off, with the words on the other side (the [data-side] rules in the
-// stylesheets). The top and bottom spots hang off a corner on that side. The extras
-// are not dealt one: they take whichever edge their section leaves bare.
+// stylesheets). The top and bottom spots hang off a corner on that side. The perches
+// are not dealt one: they take the edge of the picture they sit on.
 export type Side = 'left' | 'right';
 export type Sides = Record<MainSpot, Side>;
 
@@ -53,7 +66,17 @@ export function dealSides(): Sides {
   return Object.fromEntries(MAIN.map((spot, i) => [spot, sides[i]])) as Sides;
 }
 
-export const PressContext = createContext<{ press: Press; deal: Deal; sides: Sides } | null>(null);
+// Which perches hold a picture this visit follows from the sides: every one whose
+// stretch of the edge came out bare. As the rules above stand that is always two,
+// the one over the second project and one of the two higher up (which, and on which
+// edge, changes with the deal), so the small pictures never crowd the sheet.
+export function dealPerches(sides: Sides): PerchHost[] {
+  return HOSTS.filter((host) => PERCHES[host].every((spot) => sides[spot] !== sides[host]));
+}
+
+export const PressContext = createContext<{ press: Press; deal: Deal; sides: Sides; perches: PerchHost[] } | null>(
+  null,
+);
 
 export function usePress() {
   const value = useContext(PressContext);

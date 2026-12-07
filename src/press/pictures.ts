@@ -5,7 +5,7 @@ const TEX = 400; // the press only needs a small copy of each picture (longest s
 
 const urls = import.meta.glob<string>('../assets/art/*.png', { eager: true, query: '?url', import: 'default' });
 
-// art/coil.png -> 'coil'
+// art/sphere.png -> 'sphere'
 const byName = new Map(Object.entries(urls).map(([path, url]) => [path.replace(/^.*\/|\.png$/g, ''), url]));
 
 export interface Picture {
@@ -14,6 +14,8 @@ export interface Picture {
   h: number;
   /** 0 = several hues (or barely any colour), 1 = one hue throughout. */
   oneHue: number;
+  /** Points along the edge of the picture's ink: x, y, x, y... in px of `canvas`. */
+  outline: Float32Array;
 }
 
 /** Every picture in art/ by name: the deck the spots are dealt from. */
@@ -32,14 +34,43 @@ function shrink(img: HTMLImageElement): Picture {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return { canvas, w: canvas.width, h: canvas.height, oneHue: oneHue(ctx, canvas.width, canvas.height) };
+  const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  return {
+    canvas,
+    w: canvas.width,
+    h: canvas.height,
+    oneHue: oneHue(px),
+    outline: outline(px, canvas.width, canvas.height),
+  };
+}
+
+const PAPER = 0.92; // a pixel whose darkest channel is lighter than this is bare paper
+const STEP = 4; // px between the points of an outline
+
+// Where the picture's ink ends: every STEP-th inked pixel that has bare paper (or the
+// picture's own edge) next to it. Enough to tell how near two pictures come to each
+// other (the press settles a small picture onto a big one with it).
+function outline(px: Uint8ClampedArray, w: number, h: number): Float32Array {
+  const inked = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return false;
+    const i = (y * w + x) * 4;
+    return Math.min(px[i], px[i + 1], px[i + 2]) / 255 <= PAPER;
+  };
+  const points: number[] = [];
+  for (let y = 0; y < h; y += STEP) {
+    for (let x = 0; x < w; x += STEP) {
+      if (!inked(x, y)) continue;
+      if (inked(x - STEP, y) && inked(x + STEP, y) && inked(x, y - STEP) && inked(x, y + STEP)) continue;
+      points.push(x, y);
+    }
+  }
+  return Float32Array.from(points);
 }
 
 // How nearly the picture is all one hue: 0 = several hues (or barely any colour),
 // 1 = one hue throughout. Every coloured pixel votes for its hue, louder the more
 // colourful it is; the votes all pointing one way means one hue.
-function oneHue(ctx: CanvasRenderingContext2D, w: number, h: number): number {
-  const px = ctx.getImageData(0, 0, w, h).data;
+function oneHue(px: Uint8ClampedArray): number {
   let x = 0;
   let y = 0;
   let votes = 0;
@@ -51,7 +82,7 @@ function oneHue(ctx: CanvasRenderingContext2D, w: number, h: number): number {
     const b = px[i + 2] / 255;
     const hi = Math.max(r, g, b);
     const lo = Math.min(r, g, b);
-    if (lo > 0.92) continue; // paper
+    if (lo > PAPER) continue;
     inked++;
     const chroma = hi - lo;
     colour += chroma;

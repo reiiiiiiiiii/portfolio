@@ -1,15 +1,27 @@
 /* ---------- Skills ----------
    A picture hangs off one side of the sheet. The four rows sit on the other side,
-   under the word; every skill is printed in plates like a heading. */
+   under the word; every skill is printed in plates like a heading. The rows are
+   only as wide as the room beside the picture: no skill may lie under any picture
+   that can be dealt here, so the width of the rows, the size of the skills and the
+   picture's placement belong together. */
 .skills {
   position: relative;
-  margin-top: 1vw;
+  margin-top: 1.5vw;
   padding: 0 var(--pad);
 }
 
-/* The word sits a hair below the top of the section. */
+/* The word sits a hair below the top of the section, its edge in line with the
+   rows under it (the same 8vw in from the section's edge as .rows). */
 .skills .head {
   top: 0.15em;
+}
+@media (min-width: 761px) {
+  .skills .head {
+    margin-left: calc(8vw - 0.03em);
+  }
+  .skills[data-side='left'] .head {
+    margin-right: 8vw;
+  }
 }
 
 .skills-art {
@@ -43,13 +55,13 @@
 
 .rows {
   position: relative;
-  width: 50vw;
+  width: 38vw; /* ends 4vw short of the nearest any picture comes */
   margin: 3vw 0 0 8vw;
 }
 
 /* Picture on the left: the word keeps to the right, and so do the rows, set the
-   other way round (labels on the right, skills running in from the right), so it
-   is still the loose ends of the rows the picture prints over, not the labels. */
+   other way round (labels on the right, skills running in from the right), so the
+   word, the labels and the rows share their outer edge on either side. */
 .skills[data-side='left'] .head {
   margin-left: auto;
 }
@@ -93,7 +105,7 @@
   flex-wrap: wrap;
   gap: 0 0.45em;
   margin: 0;
-  font-size: 3vw;
+  font-size: 2.5vw;
   line-height: 1.15;
 }
 
@@ -112,7 +124,7 @@
   }
   .rows {
     width: auto;
-    margin: 44vw 0 0;
+    margin: 66vw 0 0; /* the first row starts under the lowest any picture reaches */
   }
   .row {
     grid-template-columns: 1fr;

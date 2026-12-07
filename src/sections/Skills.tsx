@@ -8,9 +8,9 @@ import './Skills.css';
 // each word in plates like the headings.
 export function Skills() {
   return (
-    <section className="skills" id="skills" {...usePlace('skills')}>
+    <section className="skills" {...usePlace('skills')}>
       <Print spot="skills" className="skills-art" />
-      <Ink as="h2" className="head" text="Skills" />
+      <Ink as="h2" id="skills" className="head" text="Skills" />
       <dl className="rows">
         {skills.map((row) => (
           <div className="row" key={row.group}>
