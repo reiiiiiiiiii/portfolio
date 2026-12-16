@@ -43,31 +43,26 @@
   width: 0.5em;
 }
 
-/* Narrow screens (see the end of styles/type.css): no room beside the picture, so
-   the links stand above it, stepping across the sheet, and the picture starts
-   under the last of them. */
+/* Narrow screens (see the end of styles/type.css): a section of its own, under the
+   last row of skills. The same two corners, but the picture is over twice the width
+   of the sheet with its middle just off the side edge, and the links stand by its
+   top, where it is narrow. */
 @media (max-width: 760px) {
   .links {
-    grid-template-columns: 1fr;
-    margin-top: -12vw;
-    padding: 34vw var(--pad) 95.6vw;
+    margin-top: 0;
+    padding: 26vw var(--pad) 126vw;
   }
   .links a {
-    font-size: 17vw;
-    line-height: 0.95;
+    font-size: 12.5vw; /* the longest, LinkedIn, still clears the picture beside it */
   }
-  .links a:nth-of-type(2) {
-    justify-self: center;
-  }
-  .links a:nth-of-type(3) {
-    justify-self: end;
-  }
+  /* From the left the picture meets the start of all three links, which is one line;
+     from the right their ends, which step back. So it sits further off the left edge. */
   .links-art {
-    --zoom: 1.2;
-    --x: 0.27;
-    --y: 0.79;
+    --zoom: 2.2;
+    --x: -0.1;
+    --y: 0.78;
   }
   .links[data-side='right'] .links-art {
-    --x: 0.73;
+    --x: 1.05;
   }
 }

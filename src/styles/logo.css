@@ -167,11 +167,3 @@
   translate: 0 -0.04em; /* level with the middle of the letters, not the line */
   --u: max(0.006em, 0.5px);
 }
-
-/* Narrow screens (see the end of styles/type.css). */
-@media (max-width: 760px) {
-  .logo {
-    width: 20vw;
-    margin-bottom: 4vw;
-  }
-}

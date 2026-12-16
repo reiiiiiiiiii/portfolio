@@ -10,12 +10,13 @@
   aspect-ratio: 1;
   pointer-events: none;
 }
-/* No WebGL: the plain picture blended into the paper, as a negative on dark paper. */
+/* No WebGL: the plain picture multiplied into light paper; on dark paper the press
+   draws only the object, cut from its backdrop, so it is laid on as it is. */
 .print.flat {
-  mix-blend-mode: var(--blend);
+  mix-blend-mode: multiply;
 }
-[data-theme='dark'] .print.flat canvas {
-  filter: invert(1) hue-rotate(180deg);
+[data-theme='dark'] .print.flat {
+  mix-blend-mode: normal;
 }
 /* Which side of the sheet each spot hangs off is dealt every visit (dealSides in
    src/press/context.ts) and reaches the stylesheets as [data-side='left' | 'right']
@@ -49,7 +50,7 @@
 /* The planet: its ring runs the full width of its square, so it is drawn a little
    smaller too. It is meant to stay blue, so it only gets a little of the one-hue
    gradient (blue to periwinkle and aqua, not round to pink). The ring is pale glass,
-   so it takes more ink, or it all but vanishes on dark paper. */
+   so it takes more ink: a deeper colour on either paper. */
 [data-art='planet'] {
   --art-zoom: 0.86;
   --art-sweep: 0.3;
@@ -74,6 +75,11 @@
 [data-art='fold'] {
   --art-zoom: 0.85;
   --art-ink: 0.8;
+}
+
+/* The steel ball: comic art, kept its own green, so no one-hue gradient. */
+[data-art='steel'] {
+  --art-sweep: 0;
 }
 
 /* ---------- Perches ----------

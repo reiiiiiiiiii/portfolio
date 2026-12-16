@@ -57,17 +57,23 @@
 
 /* Narrow screens (see the end of styles/type.css). */
 @media (max-width: 760px) {
+  /* The picture runs on below the roles: the next section's word waits under it,
+     while that section's picture comes up under the roles (Education.css). */
   .exp {
-    margin-top: 6vw;
+    margin-top: 16vw;
+    padding-bottom: 6vw;
   }
   .exp-art {
-    top: 14vw;
-    width: 90vw;
-    --off: -36vw;
+    top: 17vw; /* its ink starts under the word */
+    width: 84vw;
+    --off: -38vw;
   }
   .exp[data-side] .roles {
     grid-template-columns: 1fr;
     row-gap: 8vw;
-    margin: 92vw 0 0;
+    align-content: start;
+    width: var(--colw);
+    min-height: 60vw; /* the small type does not scale: the picture still ends above the next word */
+    margin: 10vw 0 0 var(--col);
   }
 }

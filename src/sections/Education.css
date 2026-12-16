@@ -62,18 +62,30 @@
 
 /* Narrow screens (see the end of styles/type.css). */
 @media (max-width: 760px) {
+  /* The two sides of the sheet interlock as on wide screens: the picture starts up
+     under the roles above, on their side, while the word waits in the column on the
+     other side, under the picture above. The logo is one long line, so the column is
+     wider here and the picture hangs further off. */
   .school {
-    margin-top: 10vw;
+    margin-top: 18vw;
+    padding-bottom: 9vw; /* the picture ends before the running word below */
+    --colw: 54vw;
   }
   .school-art {
-    top: 14vw;
-    width: 90vw;
-    --off: -36vw;
+    top: -17vw;
+    width: 76vw;
+    --off: -37vw;
+  }
+  .school .head {
+    top: 0;
+    margin-inline: var(--col) 0;
   }
   .degree {
-    margin: 96vw 0 0; /* clear of the lowest dots of any picture dealt here */
+    width: var(--colw);
+    min-height: 33vw;
+    margin-top: 5vw;
   }
   .role .logo.utd {
-    width: 72vw;
+    width: var(--colw);
   }
 }

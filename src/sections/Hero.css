@@ -58,19 +58,24 @@
   right: var(--pad);
 }
 .hero[data-side='left'] .name {
-  margin-left: 0;
+  margin-left: auto; /* against the right edge, also where the links are the wider line */
 }
 .hero[data-side='left'] .hero-links {
   justify-content: flex-end;
 }
 
-/* Narrow screens (see the end of styles/type.css). */
+/* Narrow screens (see the end of styles/type.css). The picture is twice the width of
+   the sheet, so it hangs off the top corner. Its window is measured up from the
+   bottom of the first screen in vw, like the name is, so the gap between the two is
+   the same on a short phone as on a tall one; a short screen cuts more off the top.
+   The min() stops the window leaving a very short (sideways) screen altogether. */
 @media (max-width: 760px) {
   .hero-art {
-    height: calc(100% + 30vw);
-    --zoom: 1.6;
+    inset: auto 0 -30vw;
+    height: min(280vw, 100% + 130vw);
+    --zoom: 2;
     --x: 0.8;
-    --y: 0.3;
+    --y: 0.38;
   }
   .name {
     font-size: min(46vw, 50svh);

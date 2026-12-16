@@ -33,12 +33,15 @@
   --bar-edge: clamp(12px, 1.4vw, 20px); /* and how far they stand from its edges */
 }
 
+/* Dark: light inks add up, so they are red, green and blue light (each a narrow
+   band, so a picture's hues stay apart instead of washing into pastels); the press
+   prints each picture as itself, not as a negative. */
 :root[data-theme='dark'] {
   --paper: #0e0f15;
-  --base-a: #ff4d2e; /* orange */
-  --base-b: #1fe07a; /* green */
-  --base-c: #3d5cff; /* blue */
-  --text: #fff1ff; /* the three inks on top of each other */
+  --base-a: #ff4130; /* red */
+  --base-b: #22e06a; /* green */
+  --base-c: #3a5cff; /* blue */
+  --text: #fff0ff; /* the three inks on top of each other */
   --blend: screen;
   --grain: 0.2;
 }
@@ -102,5 +105,13 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Narrow screens (see the end of styles/type.css): the pictures are smaller there,
+   so their dots are finer too. */
+@media (max-width: 760px) {
+  :root {
+    --cell: 4.5;
   }
 }

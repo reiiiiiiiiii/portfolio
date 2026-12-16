@@ -112,19 +112,18 @@
 /* Narrow screens (see the end of styles/type.css). */
 @media (max-width: 760px) {
   .skills {
-    margin-top: 24vw;
+    margin-top: 18vw;
   }
-  .skills[data-stacked] {
-    margin-top: 30vw; /* here the whole section starts lower instead */
-  }
+  /* Beside the middle of the rows, which are taller than it is. */
   .skills-art {
-    top: -19vw;
-    width: 102vw;
-    --off: -39vw;
+    top: 28vw;
+    width: 96vw;
+    --off: -50vw;
   }
   .rows {
-    width: auto;
-    margin: 66vw 0 0; /* the first row starts under the lowest any picture reaches */
+    width: var(--colw);
+    min-height: 125vw; /* the small type does not scale: the picture still ends above the links */
+    margin: 5vw 0 0 var(--col);
   }
   .row {
     grid-template-columns: 1fr;

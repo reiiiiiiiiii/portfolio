@@ -59,24 +59,15 @@
   .intern {
     padding-top: 26vw;
   }
-  .intern[data-side='left'] {
-    --col: 50vw;
-  }
-  .intern[data-side='right'] {
-    --col: 0vw;
-  }
   .orb {
-    width: 110vw;
-    margin-top: -4vw;
-    top: -5vw;
-    --off: -51vw;
+    width: 92vw;
+    margin-top: -1vw;
+    top: 0;
+    --off: -46vw;
   }
   .intern .copy {
-    width: 42vw;
-    min-height: 74vw;
-    margin-top: -84vw;
-  }
-  .intern h3 {
-    white-space: normal; /* the title is set like a role's but the column is narrow */
+    width: var(--colw);
+    min-height: 55vw;
+    margin-top: -57vw; /* back up beside the orb, a little under its middle */
   }
 }

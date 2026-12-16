@@ -5,10 +5,13 @@
 // floats a little underneath the dot screen and the plates wander, so the print never
 // sits still.
 //
-// Light paper: inks are multiplied (more ink = darker). Dark paper: the picture is
-// printed as a negative in light inks that add up (more ink = brighter), so the white
-// around a picture is bare paper either way, glass and chrome keep their shine, and
-// colours keep their hue. The ink colours, the paper colour and which of the two papers
+// Light paper: inks are multiplied (more ink = darker). Dark paper: light inks that
+// add up (more ink = brighter) print the picture as it is, like a photograph of the
+// object on black: its shadows stay dark, its highlights light up, and the white
+// backdrop it was rendered on is left bare (each picture's matte, pictures.ts). Dots
+// are heavy on light paper, so plates merge into solid layers of colour; on dark
+// paper only the brightest parts are that heavy, or every dark colour would print
+// pale (shaders.ts). The ink colours, the paper colour and which of the two papers
 // it is come from the stylesheet (--ink-a/b/c, --paper and --blend in styles/base.css).
 //
 // Pictures lie on top of the type. The canvas is see-through where no ink is, and each
@@ -27,7 +30,8 @@
 //   --art-zoom --art-turn   the same, but set per picture ([data-art=...]): multiplied
 //              onto --zoom / added to --turn, wherever the picture is dealt
 //   --art-ink  per picture: more ink than the picture itself asks for (1 = as drawn),
-//              for pale things like clear glass
+//              for pale things like clear glass: deeper colour on either paper.
+//              Below 1 (less ink) only counts on light paper
 //   --art-shade  per picture: colour for shadows that are plain grey (0 = as drawn,
 //              1 = full), in hues that roll across the picture like a pearl's
 //   --art-sweep  per picture: how much of the one-hue gradient it gets (1 = all of
@@ -80,7 +84,7 @@ const GROW = 0.012; // ±1.2% of the picture's size, around its pivot
 const HUE_SWEEP = 70; // degrees
 const MAX_PIXELS = 3.2e6; // biggest canvas we are willing to fill every frame
 
-const UNIFORMS = ['uRes', 'uCell', 'uProg', 'uOff[0]', 'uInk[0]', 'uAng[0]', 'uVu', 'uVv', 'uDark', 'uTwist', 'uAspect', 'uGain', 'uSweep', 'uShade', 'uPaper'] as const;
+const UNIFORMS = ['uRes', 'uCell', 'uProg', 'uOff[0]', 'uInk[0]', 'uAng[0]', 'uVu', 'uVv', 'uDark', 'uTwist', 'uAspect', 'uGain', 'uSweep', 'uShade', 'uPaper', 'uMatte'] as const;
 type Uniforms = Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -123,7 +127,12 @@ class PictureWindow {
   private last = { t: 0, live: [0, 0] as Pair, cover: 1 };
   private readonly gl: WebGLRenderingContext | null;
   private u!: Uniforms;
-  private gpu: { program: WebGLProgram; buffer: WebGLBuffer | null; texture: WebGLTexture | null } | null = null;
+  private gpu: {
+    program: WebGLProgram;
+    buffer: WebGLBuffer | null;
+    texture: WebGLTexture | null;
+    matte: WebGLTexture | null;
+  } | null = null;
   private readonly observers: (ResizeObserver | IntersectionObserver)[];
   private gone = false;
 
@@ -145,11 +154,19 @@ class PictureWindow {
         if (this.gone) return;
         this.pic = pic;
         if (gl && this.gpu) {
-          gl.bindTexture(gl.TEXTURE_2D, (this.gpu.texture = gl.createTexture()));
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic.canvas);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          // Unit 0: the picture. Unit 1: its matte (object vs backdrop, for dark paper).
+          const upload = (unit: number, image: HTMLCanvasElement, format: number) => {
+            const texture = gl.createTexture();
+            gl.activeTexture(gl.TEXTURE0 + unit);
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, image);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            return texture;
+          };
+          this.gpu.matte = upload(1, pic.matte, gl.ALPHA);
+          this.gpu.texture = upload(0, pic.canvas, gl.RGB);
         }
         this.resize();
         loaded();
@@ -170,6 +187,7 @@ class PictureWindow {
     const { gl, gpu } = this;
     if (gl && gpu) {
       gl.deleteTexture(gpu.texture);
+      gl.deleteTexture(gpu.matte);
       gl.deleteBuffer(gpu.buffer);
       gl.deleteProgram(gpu.program);
     }
@@ -197,7 +215,8 @@ class PictureWindow {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1fv(this.u['uAng[0]'], ANGLES);
-    this.gpu = { program, buffer, texture: null };
+    gl.uniform1i(this.u.uMatte, 1);
+    this.gpu = { program, buffer, texture: null, matte: null };
   }
 
   // rightNow = draw this instant (needed when the paper changes, or the canvas would
@@ -210,6 +229,7 @@ class PictureWindow {
       gl.uniform1f(this.u.uDark, theme.dark ? 1 : 0);
       gl.uniform3fv(this.u.uPaper, theme.paper);
     }
+    if (!gl && this.pic && this.w) this.drawFlat(this.pic);
     if (rightNow) this.redraw();
   }
 
@@ -406,20 +426,29 @@ class PictureWindow {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  // No WebGL: the plain picture, placed the same way but not printed (styles/print.css
-  // blends it into the paper and flips it to a negative on dark paper).
+  // No WebGL: the plain picture, placed the same way but not printed. Light paper:
+  // on white, which styles/print.css multiplies into the paper. Dark paper: only the
+  // object, cut from its backdrop with the matte.
   private drawFlat(pic: Picture) {
     const { canvas, place } = this;
     const L = this.layout(pic);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const dark = this.theme?.dark ?? false;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (dark) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    else ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(this.scale, this.scale);
     ctx.translate(L.cx, L.cy);
     ctx.rotate(rad(place.turn));
+    if (dark) {
+      ctx.drawImage(pic.matte, -L.pw / 2, -L.ph / 2, L.pw, L.ph);
+      ctx.globalCompositeOperation = 'source-in';
+    }
     ctx.drawImage(pic.canvas, -L.pw / 2, -L.ph / 2, L.pw, L.ph);
+    ctx.globalCompositeOperation = 'source-over';
   }
 }
 

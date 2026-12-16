@@ -128,53 +128,46 @@
 /* Narrow screens (see the end of styles/type.css). */
 @media (max-width: 760px) {
   .projects {
-    margin-top: 14vw;
+    margin-top: 18vw;
   }
   .marquee,
   .project h3 {
     font-size: 16vw;
   }
-  /* The words go under the picture, on the side it leaves free. */
-  .project[data-side] .copy {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: auto;
-    margin: -28vw var(--pad) 0; /* up under the picture */
+  /* The words stand in the column on the side the picture leaves free, set towards
+     the picture as on wide screens. */
+  .project .copy {
+    width: var(--colw);
   }
   .project[data-side='left'] .copy {
-    align-items: flex-end;
-    text-align: right;
+    left: auto;
+    right: var(--pad);
   }
   .project[data-side='right'] .copy {
-    align-items: flex-start;
-    text-align: left;
+    left: var(--pad);
   }
 
   .p-first {
-    --w: 131vw;
-    --off: -51vw;
+    --w: 100vw;
+    --off: -53vw;
   }
   .p-first .print {
-    margin-top: -8vw;
-    top: -5vw;
+    margin-top: -4vw;
+    top: -3vw;
   }
-  /* The pictures are not mirrored, and from the left some reach lower on this side. */
-  .p-first[data-side='left'] .copy {
-    margin-top: -16vw;
+  .p-first .copy {
+    top: 28vw;
   }
 
+  /* The two interlock: the second picture comes up under the first project's
+     words, and its own words wait under the first picture. */
   .p-second {
-    margin-top: 16vw;
-    --w: 94vw;
-    --off: -34.2vw;
+    margin-top: -47vw;
+    --w: 80vw;
+    --off: -35vw;
   }
-  .p-second .print {
-    top: -5vw;
-  }
-  /* Its stack line runs the full width, so it waits lower: under every picture's ink. */
-  .p-second[data-side] .copy {
-    margin-top: -24vw;
+  .p-second .copy {
+    top: 45vw;
   }
 }
 

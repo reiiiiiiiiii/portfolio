@@ -9,7 +9,8 @@ void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 export const FRAG = `
 precision highp float;
 uniform sampler2D uTex;
-uniform vec2 uRes;       // canvas size in canvas px
+uniform sampler2D uMatte; // alpha: 1 on the object, 0 on the backdrop it was rendered on
+uniform vec2 uRes;      // canvas size in canvas px
 uniform float uCell;     // halftone dot spacing in canvas px
 uniform vec3 uProg;      // how far each plate has printed, 0..1
 uniform vec2 uOff[3];    // each plate's offset in canvas px
@@ -44,16 +45,18 @@ vec3 hueTurn(vec3 c, float a) {
   return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
 }
 
-// Picture colour at a canvas position; white outside the picture and where it is nearly white.
+// Picture colour at a canvas position (rgb; white outside the picture and where it is
+// nearly white) and how much of it is the object rather than its backdrop (a).
 // twist winds the picture around its middle, a little more the further out: a slight spiral.
-vec3 src(vec2 px, float twist) {
+vec4 src(vec2 px, float twist) {
   vec3 h = vec3(px, 1.0);
   vec2 uv = vec2(dot(uVu, h), dot(uVv, h));
   vec2 out_ = (uv - 0.5) * vec2(uAspect, 1.0);
   float a = twist * (0.4 + 1.2 * length(out_));
   out_ = vec2(cos(a) * out_.x - sin(a) * out_.y, sin(a) * out_.x + cos(a) * out_.y);
   uv = out_ / vec2(uAspect, 1.0) + 0.5;
-  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(1.0);
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(1.0, 1.0, 1.0, 0.0);
+  float body = texture2D(uMatte, uv).a;
   vec3 c = clamp(texture2D(uTex, uv).rgb / 0.94, 0.0, 1.0);
   // Plain grey shadows (--art-shade): coloured in without getting lighter or darker,
   // pink through violet to blue, rolling across the picture and with the shading.
@@ -73,7 +76,9 @@ vec3 src(vec2 px, float twist) {
     float across = sin((uv.x - uv.y) * 5.0) * 0.65 + (light - 0.5) * 1.3;
     c = clamp(hueTurn(c, uSweep * clamp(across, -1.0, 1.0)), 0.0, 1.0);
   }
-  return clamp(1.0 - (1.0 - c) * uGain, 0.0, 1.0);
+  // --art-ink below 1 thins a picture that fills in on light paper; on dark paper that
+  // would only bleach it, so there it counts from 1 up.
+  return vec4(clamp(1.0 - (1.0 - c) * mix(uGain, max(uGain, 1.0), uDark), 0.0, 1.0), body);
 }
 
 // How much ink plate i puts on this pixel (0 = none, 1 = solid).
@@ -84,16 +89,15 @@ float plate(int i, vec2 frag, float ang, vec2 off, float prog, vec3 pick) {
   vec2 id = floor(g) + 0.5;
   vec2 centre = vec2(c * id.x - s * id.y, s * id.x + c * id.y) * uCell; // back to pixels
 
-  // Light paper: ink where the picture lacks this colour.
-  // Dark paper: first turn the picture into a negative that keeps its hues (white
-  // becomes black, black becomes white, a pure colour stays as it is), then put
-  // ink where that negative has this colour.
-  vec3 pic = src(centre, i == 0 ? uTwist.x : (i == 1 ? uTwist.y : uTwist.z));
-  float lightest = max(pic.r, max(pic.g, pic.b));
-  float darkest = min(pic.r, min(pic.g, pic.b));
-  vec3 negative = clamp(pic + (1.0 - lightest - darkest), 0.0, 1.0);
-  float amount = mix(dot(1.0 - pic, pick), dot(negative, pick), uDark);
-  amount = smoothstep(0.03, 1.0, amount);
+  // Light paper: dark ink where the picture lacks this colour.
+  // Dark paper: light ink where the object has this colour, so it prints as itself
+  // (shadows stay paper, highlights light up), and none on the white backdrop it was
+  // rendered on (the matte). White parts of the object get a little less of every
+  // ink, so they print as close dots with paper between, not as a flat white patch.
+  vec4 pic = src(centre, i == 0 ? uTwist.x : (i == 1 ? uTwist.y : uTwist.z));
+  float low = min(pic.r, min(pic.g, pic.b));
+  vec3 lit = pic.rgb - 0.3 * low * low;
+  float amount = mix(smoothstep(0.03, 1.0, dot(1.0 - pic.rgb, pick)), dot(lit, pick) * pic.a, uDark);
 
   // The plate is laid down in a sweep across the element; dots grow as it passes.
   vec2 uv = centre / uRes;
@@ -101,10 +105,15 @@ float plate(int i, vec2 frag, float ang, vec2 off, float prog, vec3 pick) {
   along += (noise(uv * 5.0 + float(i) * 7.0) - 0.5) * 0.25;
   float laid = smoothstep(0.0, 0.3, prog * 1.6 - along - 0.15);
 
-  // Dark ink on light paper is printed heavy. Light ink on dark paper is kept smaller:
-  // a dot's area is the light it gives off, and that adds up much faster to the eye.
-  // The first plate (--ink-a, the flat colour) is printed a little heavier than the others.
-  float r = mix(sqrt(amount) * 0.8, pow(amount, 1.1) * 0.68, uDark) * laid * (i == 0 ? 1.15 : 1.0);
+  // Light paper: dots are printed heavy, so plates merge into solid layers of colour;
+  // the first plate (--ink-a) a little heavier than the others.
+  // Dark paper: a dot's area is the light it gives off, and that adds up fast, so heavy
+  // dots turn every dark colour pale. There a dot's width follows the colour (dark
+  // stays dark, hues stay apart, all plates alike) and only the brightest parts are
+  // printed heavy enough to merge into solid layers.
+  float onLight = sqrt(amount) * 0.8 * (i == 0 ? 1.15 : 1.0);
+  float onDark = amount * mix(0.6, 0.8, smoothstep(0.45, 0.95, amount));
+  float r = mix(onLight, onDark, uDark) * laid;
   float aa = 1.0 / uCell;
   float dot_ = smoothstep(r + aa, r - aa, length(g - id)) * step(0.001, r);
 
@@ -119,8 +128,8 @@ void main() {
   float a0 = plate(0, frag, uAng[0], uOff[0], uProg.x, vec3(1, 0, 0));
   float a1 = plate(1, frag, uAng[1], uOff[1], uProg.y, vec3(0, 1, 0));
   float a2 = plate(2, frag, uAng[2], uOff[2], uProg.z, vec3(0, 0, 1));
-  // White = bare light paper (the print is multiplied onto it),
-  // black = bare dark paper (the print is screened onto it).
+  // White = bare light paper (the inks are multiplied onto it),
+  // black = bare dark paper (the inks are screened onto it: they add up as light).
   vec3 onLight = mix(vec3(1.0), uInk[2], a2) * mix(vec3(1.0), uInk[1], a1) * mix(vec3(1.0), uInk[0], a0);
   vec3 onDark = 1.0 - (1.0 - uInk[0] * a0) * (1.0 - uInk[1] * a1) * (1.0 - uInk[2] * a2);
   vec3 print = mix(onLight, onDark, uDark);

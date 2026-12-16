@@ -65,10 +65,15 @@
 }
 
 /* ---------- Narrow screens ----------
-   Same sheet, re-cut for a tall page: everything is bigger against the width and
-   the pictures hang further off the edges. Every stylesheet ends with its own part
-   of this, at the same width. */
+   Same sheet, re-cut for a tall page: the type is bigger against the width, and
+   each picture still hangs off one edge with its words beside it on the other. The
+   words stand in a column just under half the sheet wide (--colw), against the far
+   edge from the picture, and the pictures are small enough to stay clear of it.
+   Every stylesheet ends with its own part of this, at the same width. */
 @media (max-width: 760px) {
+  :root {
+    --colw: 46vw;
+  }
   .wide {
     font-size: 19vw;
   }
@@ -76,10 +81,17 @@
     font-size: 16vw;
   }
   .role h3 {
-    font-size: 8vw;
+    font-size: 7vw; /* the longest title is one line of the column */
   }
   .role .logo {
     height: 9vw;
     margin-bottom: 3vw;
+  }
+  /* Measured from the section's padded left edge, like the wide ones above. */
+  [data-side='left'] {
+    --col: calc(100vw - 2 * var(--pad) - var(--colw));
+  }
+  [data-side='right'] {
+    --col: 0vw;
   }
 }
