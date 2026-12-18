@@ -52,12 +52,12 @@
 //   --reach    the furthest it may drop, in vw
 //   --drop     set by the press: how far it dropped (the stylesheet adds it to top)
 //
-// Things to tune here:
-//   REST / FAR / HOVER   how far the plates sit out of register at rest, before
-//                        printing, and under the mouse
+// Most of what there is to tune is in config.ts, under `pictures` and `motion`:
+//   REST / FAR / HOVER   how far the plates sit out of register at rest (inkOffset),
+//                        before printing, and under the mouse (hoverSpread)
 //   DRIFT                how far each plate wanders by itself when idle
-//   IDLE                 how lively all idle motion is (sway, wander, twist and the
-//                        slow breathing of the plates on pictures and text), 1 = calm
+//   IDLE                 how lively the plates are when idle (wander, twist and their
+//                        slow breathing on pictures and text), 1 = calm
 //   SWING                how far the pictures swing when idle, times each spot's --sway
 //   FLOAT                how far each picture floats about when idle, as a share of its size
 //   GROW                 how much each picture slowly swells and shrinks when idle
@@ -66,6 +66,8 @@
 // This file knows nothing about React: components/Print.tsx hands each picture's
 // element to the press with press.add(), and PressProvider starts and stops it.
 
+import { config } from '../config';
+import { createFarRibbon, type FarRibbon } from './far';
 import { loadPicture, type Picture } from './pictures';
 import { FRAG, VERT } from './shaders';
 
@@ -73,15 +75,17 @@ type Pair = [number, number];
 type Rgb = [number, number, number];
 
 const ANGLES = [15, 75, 0].map((d) => (d * Math.PI) / 180);
-const REST: Pair[] = [[-4, 1.5], [5, -3], [-2, 5]]; // px, always there: the plates sit visibly apart
+const { pictures: LOOK, motion: MOTION } = config;
+const times = (pairs: Pair[], k: number) => pairs.map(([x, y]): Pair => [x * k, y * k]);
+const REST = times([[-4, 1.5], [5, -3], [-2, 5]], LOOK.inkOffset); // px, always there: the plates sit visibly apart
 const FAR: Pair[] = [[-26, 10], [30, -18], [-14, -30]]; // px, where a plate starts before it lands
-const HOVER: Pair[] = [[-7, 3], [8, -5], [-3, -8]]; // px, extra spread under the mouse
+const HOVER = times([[-7, 3], [8, -5], [-3, -8]], LOOK.hoverSpread); // px, extra spread under the mouse
 const DRIFT = 2.4; // px
-const IDLE = 1.4;
-const SWING = 1.1;
-const FLOAT = 0.008; // ±0.8% of the picture's shorter side, each way (a little more up and down)
-const GROW = 0.012; // ±1.2% of the picture's size, around its pivot
-const HUE_SWEEP = 70; // degrees
+const IDLE = MOTION.inkWander;
+const SWING = 1.4 * MOTION.swing;
+const FLOAT = MOTION.float / 100; // ± this share of the picture's shorter side, each way (a little more up and down)
+const GROW = MOTION.swell / 100; // ± this share of the picture's size, around its pivot
+const HUE_SWEEP = LOOK.hueRange; // degrees
 const MAX_PIXELS = 3.2e6; // biggest canvas we are willing to fill every frame
 
 const UNIFORMS = ['uRes', 'uCell', 'uProg', 'uOff[0]', 'uInk[0]', 'uAng[0]', 'uVu', 'uVv', 'uDark', 'uTwist', 'uAspect', 'uGain', 'uSweep', 'uShade', 'uPaper', 'uMatte'] as const;
@@ -248,7 +252,7 @@ class PictureWindow {
     // --zoom / --turn belong to the spot; --art-zoom / --art-turn to the picture, so a
     // picture keeps its own correction wherever it is dealt (styles/print.css).
     this.place = {
-      zoom: num('--zoom', 1) * num('--art-zoom', 1),
+      zoom: num('--zoom', 1) * num('--art-zoom', 1) * LOOK.size,
       x: num('--x', 0.5),
       y: num('--y', 0.5),
       turn: num('--turn', 0) + num('--art-turn', 0),
@@ -370,7 +374,7 @@ class PictureWindow {
     // shrinks a hair around the pivot (so the edge it runs off stays put).
     const phase = this.index * 1.7;
     const idle = this.still ? 0 : IDLE;
-    const swing = idle * SWING * place.sway * (Math.sin(t * 0.48 + phase) * 0.7 + Math.sin(t * 0.2 + phase * 2.1) * 0.3);
+    const swing = (this.still ? 0 : SWING) * place.sway * (Math.sin(t * 0.48 + phase) * 0.7 + Math.sin(t * 0.2 + phase * 2.1) * 0.3);
     const grow = 1 + (this.still ? 0 : GROW) * Math.sin(t * 0.23 + phase * 0.8);
     const [bobX, bobY] = this.floated(t);
 
@@ -502,6 +506,11 @@ export interface Press {
    * onto that one (see the top of this file). Returns a function that stops printing it.
    */
   add(el: HTMLElement, canvas: HTMLCanvasElement, art: string, index: number, onto?: number): () => void;
+  /**
+   * Print the far ribbon (far.ts) on `canvas`, mirrored or not. Returns a function
+   * that takes it off again.
+   */
+  addFar(canvas: HTMLCanvasElement, mirror: boolean): () => void;
   /** Start the frame loop and listen to the mouse, scrolling and resizing. */
   start(): void;
   /** Stop all of that again. */
@@ -515,6 +524,7 @@ export function createPress(): Press {
   const perched = new Map<PictureWindow, number>(); // a small picture -> the index of the one under it
   const root = document.documentElement;
   let theme: Theme | null = null;
+  let far: FarRibbon | null = null;
 
   const mouse: Pair = [0, 0]; // -1..1 from the middle of the window
   let pointer: Pair | null = null; // the mouse in window px, null for touch and pens
@@ -559,7 +569,7 @@ export function createPress(): Press {
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const t = now / 1000;
+    const t = (now / 1000) * MOTION.speed;
 
     // Scrolling drags the plates apart; they settle back when it stops.
     const moved = scrollY - lastY;
@@ -571,6 +581,7 @@ export function createPress(): Press {
       ? [0, 0]
       : [mouse[0] * 3 + Math.sin(t * 0.5) * 1.6 * IDLE, mouse[1] * 3 + speed * 0.35 + Math.cos(t * 0.37) * 1.6 * IDLE];
     for (const p of prints) p.draw(t, dt, live, press.cover, false);
+    far?.move(t, scrollY);
 
     // The same shift for printed text (used by .ink in styles/ink.css).
     const vars = `${live[0].toFixed(1)},${live[1].toFixed(1)}`;
@@ -587,6 +598,7 @@ export function createPress(): Press {
     retheme() {
       theme = readTheme();
       for (const p of prints) p.setTheme(theme, true);
+      far?.print();
     },
     add(el, canvas, art, index, onto) {
       const p = new PictureWindow(el, canvas, art, index, still, settle);
@@ -598,6 +610,17 @@ export function createPress(): Press {
         prints.delete(p);
         perched.delete(p);
         p.dispose();
+      };
+    },
+    addFar(canvas, mirror) {
+      const f = (far = createFarRibbon(canvas, mirror, still));
+      // Again whenever the screen or the length of the page changes.
+      const sized = new ResizeObserver(() => f.print());
+      sized.observe(canvas.parentElement!);
+      sized.observe(document.body);
+      return () => {
+        if (far === f) far = null;
+        sized.disconnect();
       };
     },
     start() {

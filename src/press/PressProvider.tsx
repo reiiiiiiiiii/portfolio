@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { dealPerches, dealPictures, dealSides, PressContext } from './context';
+import { dealer, dealPerches, dealPictures, dealSides, PressContext } from './context';
 import { createPress } from './press';
 
 // One press for the page, and this visit's deal: pictures to spots, spots to sides, and from
@@ -7,8 +7,9 @@ import { createPress } from './press';
 // mount; it runs while this is mounted.
 export function PressProvider({ children }: { children: ReactNode }) {
   const [value] = useState(() => {
-    const sides = dealSides();
-    return { press: createPress(), deal: dealPictures(), sides, perches: dealPerches(sides) };
+    const random = dealer();
+    const sides = dealSides(random);
+    return { press: createPress(), deal: dealPictures(random), sides, perches: dealPerches(sides) };
   });
 
   useEffect(() => {

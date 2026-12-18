@@ -1,0 +1,40 @@
+/* ---------- The far ribbon ----------
+   One huge, pale strip curling down behind everything on the sheet (src/press/far.ts).
+   The layer stays put on the screen; the press moves the ribbon a little way through
+   it as the page scrolls. How strong it is (--far-strength), how wide its curls are
+   (--far-size) and its dots (--far-cell) are settings: src/config.ts. */
+:root {
+  --far-ink: color-mix(in srgb, var(--ink-a) var(--far-strength), var(--paper));
+}
+:root[data-theme='dark'] {
+  --far-ink: color-mix(in srgb, var(--ink-c) var(--far-strength), var(--paper));
+}
+
+.far {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh; /* does not jump when a phone's address bar slides away */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--far-ink);
+  animation: far-in 3s 0.4s backwards;
+  transition: opacity 0.6s;
+}
+@keyframes far-in {
+  from {
+    opacity: 0;
+  }
+}
+.reprint .far {
+  opacity: 0;
+  transition-duration: 0.3s;
+}
+
+/* Sized by the press: as wide as the screen and as tall as all of it that scrolls past. */
+.far canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}

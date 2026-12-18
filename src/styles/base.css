@@ -7,6 +7,8 @@
    make on top of each other, so plain text matches the printed words. The press
    (src/press) reads --ink-a/b/c, --paper, --blend and --cell.
 
+   --cell (dot spacing) and --grain are settings: src/config.ts.
+
    --lx / --ly are set by the press every frame: how far the plates are knocked out of
    register by scrolling, the mouse and the slow idle drift.
 
@@ -24,8 +26,6 @@
   --ink-b: var(--base-b);
   --ink-c: var(--base-c);
   --blend: multiply;
-  --cell: 7.7; /* spacing of the printed dots in px, the same for every picture */
-  --grain: 0.5;
   --lx: 0;
   --ly: 0;
   --pad: clamp(16px, 3vw, 48px);
@@ -43,7 +43,6 @@
   --base-c: #3a5cff; /* blue */
   --text: #fff0ff; /* the three inks on top of each other */
   --blend: screen;
-  --grain: 0.2;
 }
 
 * {
@@ -105,13 +104,5 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-}
-
-/* Narrow screens (see the end of styles/type.css): the pictures are smaller there,
-   so their dots are finer too. */
-@media (max-width: 760px) {
-  :root {
-    --cell: 4.5;
   }
 }

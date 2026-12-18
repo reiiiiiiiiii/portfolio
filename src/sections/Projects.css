@@ -36,7 +36,7 @@
   gap: 0.35em;
   padding-right: 0.35em;
   mix-blend-mode: var(--blend);
-  animation: run 70s linear infinite;
+  animation: run var(--projects-line) linear infinite; /* src/config.ts */
 }
 @keyframes run {
   to {

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Far } from './components/Far';
 import { PaperButton } from './components/PaperButton';
 import { SectionNav } from './components/SectionNav';
 import { syncThemeColor } from './paper';
@@ -17,6 +18,7 @@ import { Footer } from './sections/Footer';
 //   <Print> a window onto a picture from art/, halftoned and printed plate by plate
 //           by the press (src/press); where the picture sits in it is set in the
 //           section's stylesheet
+//   <Far>   one huge pale ribbon a long way behind it all (src/press/far.ts)
 // Which picture goes in which <Print> is dealt at random on every visit
 // (press/context.ts). Everything the sheet says is in content.ts.
 export function App() {
@@ -24,6 +26,7 @@ export function App() {
 
   return (
     <PressProvider>
+      <Far />
       <PaperButton />
       <SectionNav />
       <Hero />

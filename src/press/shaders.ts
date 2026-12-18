@@ -139,5 +139,8 @@ void main() {
   // with that much cover (premultiplied), so bare paper still ends up as 'shown' and
   // words under a dot are hidden by it.
   float cover = 1.0 - (1.0 - a0) * (1.0 - a1) * (1.0 - a2);
+  // The object itself is solid: bare paper between its dots, not the far ribbon (far.ts)
+  // that runs behind it.
+  cover = max(cover, src(frag, 0.0).a * smoothstep(0.3, 1.0, min(uProg.x, min(uProg.y, uProg.z))));
   gl_FragColor = vec4(clamp(shown - (1.0 - cover) * uPaper, 0.0, cover), cover);
 }`;

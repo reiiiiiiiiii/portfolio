@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { config } from '../config';
 import { pictureNames } from './pictures';
 import type { Press } from './press';
 
@@ -25,14 +26,28 @@ export const SPOTS = [...MAIN, ...HOSTS.map((host) => `above-${host}` as const)]
 export type Spot = (typeof SPOTS)[number];
 export type Deal = Record<Spot, string>;
 
+// What the dealing below draws its luck from: numbers from 0 to 1. With a number set as
+// the layout in config.ts they are the same ones every visit, so the deal is too.
+export type Random = () => number;
+export function dealer(): Random {
+  if (config.layout === 'random') return Math.random;
+  let a = Math.floor(config.layout);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
 // Every visit the pictures in art/ are shuffled and dealt to the spots, so no shape
 // always sits in the same place. There are more pictures than spots: the ones left
 // over sit this visit out. A picture's own correction (--art-zoom etc.) goes with the
 // picture wherever it lands (styles/print.css).
-export function dealPictures(): Deal {
+export function dealPictures(random: Random): Deal {
   const deck = pictureNames();
   for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   return Object.fromEntries(SPOTS.map((spot, i) => [spot, deck[i % deck.length]])) as Deal;
@@ -52,16 +67,16 @@ export type Sides = Record<MainSpot, Side>;
 const INTERLOCKED: ReadonlySet<MainSpot> = new Set<MainSpot>(['education', 'project-2', 'links']);
 
 const other = (side: Side): Side => (side === 'left' ? 'right' : 'left');
-const toss = (): Side => (Math.random() < 0.5 ? 'left' : 'right');
+const toss = (random: Random): Side => (random() < 0.5 ? 'left' : 'right');
 
 // Free spots toss a coin, but never three in a row down one edge.
-export function dealSides(): Sides {
+export function dealSides(random: Random): Sides {
   const sides: Side[] = [];
   for (const [i, spot] of MAIN.entries()) {
     const last = sides[i - 1];
-    if (!last) sides.push(toss());
+    if (!last) sides.push(toss(random));
     else if (INTERLOCKED.has(spot) || last === sides[i - 2]) sides.push(other(last));
-    else sides.push(toss());
+    else sides.push(toss(random));
   }
   return Object.fromEntries(MAIN.map((spot, i) => [spot, sides[i]])) as Sides;
 }
